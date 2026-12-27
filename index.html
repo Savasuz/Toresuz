@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="theme-color" content="#000000">
-<title>SAVAS HACK — Game Analyzer</title>
+<meta name="theme-color" content="#110e18">
+<title>TORES — Demo</title>
 
 <style>
   :root{
@@ -485,7 +485,7 @@
     aspect-ratio:1;
     border:0;
     border-radius:16px;
-    background:url('https://raw.githubusercontent.com/Savasuz/SavasHack/main/assets/kamikaze-water-tile.webp') center/100% 100% no-repeat;
+    background:url('assets/kamikaze-water-tile.webp') center/100% 100% no-repeat;
     color:#ffffff;
     font-size:25px;
     font-weight:900;
@@ -496,7 +496,7 @@
 
   .kamikaze-game .track-cell.selected{
     border:0;
-    background:url('https://raw.githubusercontent.com/Savasuz/SavasHack/main/assets/kamikaze-water-tile.webp') center/100% 100% no-repeat;
+    background:url('assets/kamikaze-water-tile.webp') center/100% 100% no-repeat;
     box-shadow:none;
     filter:drop-shadow(0 0 13px rgba(74,216,255,.98));
   }
@@ -992,6 +992,7 @@
     .panel-heading{gap:7px}
   }
 .card{border-radius:22px 8px 22px 8px} .activity-pill{display:none!important}#messageButton{display:none!important}.panel-heading{position:relative;justify-content:center}.panel-heading .info-rules-btn{position:absolute;right:0}button.btn,button.mini-btn,button.rules-close,button.id-action,button.download-action,button.aviator-bottom-btn,button.settings-btn,button.lang-btn,.aviator-modal .btn,.aviator-modal .aviator-close,.aviator-modal a{background:#00A8F3!important;color:#fff!important;border-color:#00A8F3!important} .aviator-bottom-btn img{filter:brightness(0) invert(1)!important}button.info-rules-btn,.aviator-modal button[aria-label="Telegram kanal"]{background:transparent!important;border-color:transparent!important;box-shadow:none!important}.settings-animation,.settings-icon{scale:0.85;transform-origin:center}</style>
+<link rel="stylesheet" href="theme.css">
 </head>
 <body>
 
@@ -1010,10 +1011,10 @@
 })();
 </script>
 
-<div class="settings" onclick="setID()" aria-label="Sozlamalarni ochish">
-  <img class="settings-icon" src="https://raw.githubusercontent.com/Savasuz/SavasHack/main/assets/settings-flat-v2.webp" alt="Sozlamalar">
+<button type="button" class="settings" onclick="setID()" aria-label="Sozlamalarni ochish">
+  <img class="settings-icon" src="assets/settings-flat-v2.webp" alt="Sozlamalar">
   <div class="settings-animation" aria-hidden="true"></div>
-</div>
+</button>
 
 <div id="status"></div>
 <div id="gradientLoader" aria-hidden="true"></div>
@@ -1030,18 +1031,18 @@
 <div id="menuScreen" class="screen">
   <div class="panel">
     <div class="panel-heading">
-      <div class="title">SAVAS HACK</div>
+      <div class="title"><svg viewBox="0 0 40 40" aria-hidden="true"><path fill="#ffca80" d="M6 4H40L34 13H0Z"/><path fill="#ff9567" d="M13 16H24L16 36H5Z"/><path fill="#ffca80" d="M27 16H33L28 25H23Z"/></svg>TORES</div><span class="badge">DEMO</span>
       <button class="info-rules-btn" type="button" onclick="openRules()" aria-label="Qoidalar">
         <div id="infoRulesAnimation" class="info-rules-animation" aria-hidden="true"></div>
       </button>
     </div>
-    <div class="grid">
-      <div class="card" onclick="openGame('apple')"><img src="https://raw.githubusercontent.com/Savasuz/SavasHack/main/assets/apple.webp" alt="Apple"><div class="card-label">Apple</div></div>
-      <div class="card" onclick="openGame('thimbles')"><img src="https://raw.githubusercontent.com/Savasuz/SavasHack/main/assets/thimbles.webp" alt="Thimbles"><div class="card-label">Thimbles</div></div>
-      <div class="card" onclick="openGame('kamikaze')"><img src="https://raw.githubusercontent.com/Savasuz/SavasHack/main/assets/kamikaze.webp" alt="Kamikaze"><div class="card-label">Kamikaze</div></div>
-      <div class="card" onclick="openGame('swamp')"><img src="https://raw.githubusercontent.com/Savasuz/SavasHack/main/assets/swamp.webp" alt="Swamp Land"><div class="card-label">Swamp Land</div></div>
+    <div class="caption" data-i18n="pick"></div><div class="grid">
+      <button type="button" class="card" onclick="openGame('apple')"><img src="assets/apple.webp" alt="Apple"><div class="card-label">Apple</div></button>
+      <button type="button" class="card" onclick="openGame('thimbles')"><img src="assets/thimbles.webp" alt="Thimbles"><div class="card-label">Thimbles</div></button>
+      <button type="button" class="card" onclick="openGame('kamikaze')"><img src="assets/kamikaze.webp" alt="Kamikaze"><div class="card-label">Kamikaze</div></button>
+      <button type="button" class="card" onclick="openGame('swamp')"><img src="assets/swamp.webp" alt="Swamp Land"><div class="card-label">Swamp Land</div></button>
     </div>
-    <div class="panel-actions">
+    <div class="panel-actions"><span class="note" data-i18n="notice"></span>
       <button class="aviator-bottom-btn" type="button" onclick="openAviator()" aria-label="Yordam">
         <img alt="" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAsCAYAAAAjFjtnAAAFiElEQVR42u2YW2xcVxWG/3/tGbtO4tpxExcax5dJYw9Ty0M9EaJFQggqyktVlVRIfUAVD0RKW6mVqqq0EhIt9IFCkXiphLhIDaEPoIgikECIXvLQNpS4TtIytS1HmaRW4lwbFye24znr5+GMjZtgxROfiUHyejg6mtHZa31r7X/tC7BqK2usxaCZTF+rUnUdQvkWGdYAnJE0DoYjx4YGTvxPAmQyfa2eDvfBuB1CH4FWkgQJSJAECGdFFiH9UYh+d3T4YGnFATbmcusaveERQQ/TrC0eUlf9TvKzEH4Zyv7j0dEDp1cEoGtr/nMK4UUzK8z95vJ/QTooYABgicAFCGtAbQaYJ9BPsxYo9i7XUOR6+NjIu69dV4D2ns/eH2g/J60ZBCQdl/SzYHr5cHFwdLHvtty2bbNH0f2APUTjrQAg10Uh2lkaOrDrugB0dvd/g4aXQN4QTwftDsGePvzP/R8udYzu7sKGsuFZEDsBQsAs3L91ZPjd39QUoL07/wWz8GcjGyW5XE+VRgafv9ZKdmT7HzPyBQAGYdLEuw8P739rqd+Hapy15T7fEuB/IG1TnHk8WRoZ/NFydDRx5sS+pg03XyLtLhrrBL+jaVPryxMnT04nDtDSsuEHFlL3EIDcf1EaHvxOEi144sz4m803fbqHZC+NG1GGnz8zviRR25JL3d2bBbhDEtz9cDnMPJngeqQIetw9OiEBBHdmcoX2RAHI1Ldptg5xl39urFg8l+SK+uHw4HEQPyUBWlivCN9MDKCn585GkF+vtLyR6frot7XYgshSL7n7aUgAtb1QKKQTAZjhxX6CHYzb3e9PHjp0oRYAR4v/GJf0eqXKubOTzCQCQGEbaRQEAq/XdHspvQEIJOuJqDcRAKd1x9PHL0YRR2saP2zYJZAEYJ3JiFhqBgEQF1U39VFN9/eKzkFyAHD4jUl1ocqKzZCare9ty+VaahF8Wy7XYhZuq5QCpJWXDdC2Nb/JyK2SAKAZhlfT3nCgK3v7I0kG35nN70h5/QFBu2LZCYTuau/u67rmvdCWLds2e9r/AjKnCgGB+JASbyXuLg0N/HW5wXf05L9kDK+CNLnH8UOgGeUadZW/emzk0JGqKxAFf4Zm88FXKivJBRDw6L5klMvtleAFUrHeCEmyYLcawvernkIdHflmwL8WZ+Sycil+iFiXkHRvXKR5QO4A8eU4nioAuMaaBK77ZIurQHAOhZ4MgGth0AuyVHmyIarD2mV0IV3xRhCW1J0A7SqK1HLbKD8x9ty7L+HwXl1+iLlbjLly8yq9ZlEAmzH9t8xDWhi2UFPjvBuaqToAC+dJnr+Cfm7+c2Htlx3nfK7jzP8n8Pidp3Wh/qOqAEZH3/kYwB6aLe6VPJVM/DrLhUmfhyDNDCB2j43tm6paA15XflYevWFmXGhmRnefoPuuRCRgqV+7/GMCROVIZrEfROXyK1N15Reu6Uw8cerU9C2t6/fMepgEuV5SBPA8gL+D/lBpePCdZM7Ex8ebN9z8NsF7SWsAMAPgLQI/bLDpp0vvvz+dhJ+QyRSaenrubKyFXDuz+R1d2cJMJrdNnZ/pf+K6X+4uZoVCIT01NUUAKBY3OrC3fPn/5yb1hKhnzFIp92jPTWv5wMDAwOyKAnRkb7/DhO8JbJtfxIkypNfWhJnvTk83hKjOv2KwR2n2RUDwKHolFaUfrDSQlatAWy7Xkvb6/bTQJekyJ4TkBwE00awzFmo06fKfrA0zzxWLxUvV+ErVAiDMptsR2OXxRlBXHBot5CVB8rGo7H+i+OLR4cH3rsVXbQCi1BEFHwqWykri5XWOPPpVEHdfCnUHxz7Yt6z7pZppIJPt6wXSTzmwGXKABpJluP+t/VONz+/du7eMVVu1VVu1/3v7N87FYWhjD1mGAAAAAElFTkSuQmCC" style="width:21px;height:21px;object-fit:contain;filter:brightness(0)"> <span data-i18n="support">YORDAM</span>
       </button>
@@ -1055,24 +1056,22 @@
     <h2 id="aviatorTitle" style="margin:0 0 18px;text-align:center;color:#f4f8ff">TELEGRAM</h2>
     <button type="button" onclick="openTelegram()" aria-label="Telegram kanal" style="display:block;margin:0 auto 20px;border:0;background:none;padding:0;cursor:pointer"><span id="telegramModalAnimation" style="width:190px;height:110px;display:block;transform:scale(1.4);transform-origin:center;pointer-events:none"></span></button>
     <button class="btn" type="button" onclick="openTelegram()" style="width:100%;margin:0 0 12px">Telegram kanal</button>
-    <a href="https://t.me/Savasuz" target="_blank" rel="noopener noreferrer" style="display:block;text-align:center;padding:14px;border-radius:14px;background:#00A8F3;color:#07111f;font-weight:700;text-decoration:none">Admin · @Savasuz</a>
+    <a href="https://t.me/Savasuz" target="_blank" rel="noopener noreferrer" style="display:block;text-align:center;padding:14px;border-radius:14px;background:#00A8F3;color:#07111f;font-weight:700;text-decoration:none">Admin</a>
   </div>
 </div>
 
 <div id="rulesModal" class="rules-overlay hidden" onclick="closeRules(event)">
   <div class="rules-modal" role="dialog" aria-modal="true" aria-labelledby="rulesTitle">
     <div id="rulesRobot" class="rules-robot" aria-hidden="true"></div>
-    <h2 id="rulesTitle" class="rules-title">🛡️ <span data-i18n="rulesTitle">SAVAS HACK — foydalanish shartlari</span></h2>
+    <h2 id="rulesTitle" class="rules-title">🛡️ <span data-i18n="rulesTitle">TORES — foydalanish shartlari</span></h2>
     <ul class="rules-list">
-      <li><span data-i18n="promoRule">Ro‘yxatdan o‘tishda promokod:</span> <strong>SAVAS</strong></li>
-      <li><span data-i18n="depositRule">Minimal depozit:</span> <strong>5$ (~60 000 so‘m)</strong></li>
       <li data-i18n="idSettingsRule">BetWinner ID’ni ⚙️ Settings orqali kiriting.</li>
       <li data-i18n="onlineRule">ID formati mos kelsa, indikator Online holatiga o‘tadi.</li>
     </ul>
     <div class="rules-warning">
       <div id="warningAnimation" class="rules-warning-icon" aria-hidden="true"></div>
       <div class="rules-warning-copy">
-        <strong data-i18n="activationTitle">SAVAS HACK — Faollashtirish</strong>
+        <strong data-i18n="activationTitle">TORES — Faollashtirish</strong>
         <span data-i18n="activationText">ID formati faqat qurilmada tekshiriladi. SCAN tasodifiy demo.</span><br>
         <span data-i18n="responsible">Mas’uliyat bilan foydalaning • 18+</span>
       </div>
@@ -1106,7 +1105,7 @@
     <div class="num-zone">
       <div class="num-display"><div id="appleNum" class="num">0</div></div>
       <div id="appleTrack" class="result-track">
-        <div class="track-cell"><img src="https://raw.githubusercontent.com/Savasuz/SavasHack/main/assets/apple-medallion.webp" alt="Olma"></div><div class="track-cell"><img src="https://raw.githubusercontent.com/Savasuz/SavasHack/main/assets/apple-medallion.webp" alt="Olma"></div><div class="track-cell"><img src="https://raw.githubusercontent.com/Savasuz/SavasHack/main/assets/apple-medallion.webp" alt="Olma"></div><div class="track-cell"><img src="https://raw.githubusercontent.com/Savasuz/SavasHack/main/assets/apple-medallion.webp" alt="Olma"></div><div class="track-cell"><img src="https://raw.githubusercontent.com/Savasuz/SavasHack/main/assets/apple-medallion.webp" alt="Olma"></div>
+        <div class="track-cell"><img src="assets/apple-medallion.webp" alt="Olma"></div><div class="track-cell"><img src="assets/apple-medallion.webp" alt="Olma"></div><div class="track-cell"><img src="assets/apple-medallion.webp" alt="Olma"></div><div class="track-cell"><img src="assets/apple-medallion.webp" alt="Olma"></div><div class="track-cell"><img src="assets/apple-medallion.webp" alt="Olma"></div>
       </div>
       <div id="appleTip" class="tip" data-result-type="row" data-result-value="0" data-state="ready">Natijani olish uchun SCAN ni bosing</div>
       <div class="hint" data-i18n="rangeFive">1 dan 5 gacha</div>
@@ -1124,7 +1123,7 @@
       <button class="mini-btn" onclick="goBack()" data-i18n="back">Orqaga</button>
       <button class="mini-btn" onclick="resetNum('kamikazeNum','kamikazeTip','kamikazeTrack')" data-i18n="restart">Restart</button>
     </div>
-    <div class="game-title game-title-logo-wrap"><img class="game-title-logo game-title-logo-kamikaze" src="https://raw.githubusercontent.com/Savasuz/SavasHack/main/assets/kamikaze-title.png?v=1" alt="Kamikaze"></div>
+    <div class="game-title game-title-logo-wrap"><img class="game-title-logo game-title-logo-kamikaze" src="assets/kamikaze-title.png?v=1" alt="Kamikaze"></div>
     <div class="num-zone">
       <div class="num-display"><div id="kamikazeNum" class="num">0</div></div>
       <div id="kamikazeTrack" class="result-track">
@@ -1150,7 +1149,7 @@
     <div class="num-zone">
       <div class="num-display"><div id="swampNum" class="num">0</div></div>
       <div id="swampTrack" class="result-track">
-        <div class="track-cell"><img src="https://raw.githubusercontent.com/Savasuz/SavasHack/main/assets/lily-pad.webp" alt="Barg"></div><div class="track-cell"><img src="https://raw.githubusercontent.com/Savasuz/SavasHack/main/assets/lily-pad.webp" alt="Barg"></div><div class="track-cell"><img src="https://raw.githubusercontent.com/Savasuz/SavasHack/main/assets/lily-pad.webp" alt="Barg"></div><div class="track-cell"><img src="https://raw.githubusercontent.com/Savasuz/SavasHack/main/assets/lily-pad.webp" alt="Barg"></div><div class="track-cell"><img src="https://raw.githubusercontent.com/Savasuz/SavasHack/main/assets/lily-pad.webp" alt="Barg"></div>
+        <div class="track-cell"><img src="assets/lily-pad.webp" alt="Barg"></div><div class="track-cell"><img src="assets/lily-pad.webp" alt="Barg"></div><div class="track-cell"><img src="assets/lily-pad.webp" alt="Barg"></div><div class="track-cell"><img src="assets/lily-pad.webp" alt="Barg"></div><div class="track-cell"><img src="assets/lily-pad.webp" alt="Barg"></div>
       </div>
       <div id="swampTip" class="tip" data-result-type="row" data-result-value="0" data-state="ready">Natijani olish uchun SCAN ni bosing</div>
       <div class="hint" data-i18n="rangeFive">1 dan 5 gacha</div>
@@ -1168,12 +1167,12 @@
       <button class="mini-btn" onclick="goBack()" data-i18n="back">Orqaga</button>
       <button class="mini-btn" onclick="resetThimbles()" data-i18n="restart">Restart</button>
     </div>
-    <div class="game-title game-title-logo-wrap"><img class="game-title-logo game-title-logo-thimbles" src="https://raw.githubusercontent.com/Savasuz/SavasHack/main/assets/thimbles-title.png?v=1" alt="Thimbles"></div>
+    <div class="game-title game-title-logo-wrap"><img class="game-title-logo game-title-logo-thimbles" src="assets/thimbles-title.png?v=1" alt="Thimbles"></div>
     <div class="num-zone">
       <div class="cups">
-        <div id="cup1" class="cup"><img src="https://raw.githubusercontent.com/Savasuz/SavasHack/main/assets/thimble-cup.webp" alt="1-stakan"><span>1</span></div>
-        <div id="cup2" class="cup"><img src="https://raw.githubusercontent.com/Savasuz/SavasHack/main/assets/thimble-cup.webp" alt="2-stakan"><span>2</span></div>
-        <div id="cup3" class="cup"><img src="https://raw.githubusercontent.com/Savasuz/SavasHack/main/assets/thimble-cup.webp" alt="3-stakan"><span>3</span></div>
+        <div id="cup1" class="cup"><img src="assets/thimble-cup.webp" alt="1-stakan"><span>1</span></div>
+        <div id="cup2" class="cup"><img src="assets/thimble-cup.webp" alt="2-stakan"><span>2</span></div>
+        <div id="cup3" class="cup"><img src="assets/thimble-cup.webp" alt="3-stakan"><span>3</span></div>
       </div>
       <div id="thimblesTip" class="tip" data-result-type="option" data-result-value="0" data-state="ready">Natijani olish uchun SCAN ni bosing</div>
       <div class="hint" data-i18n="rangeThree">1 dan 3 gacha</div>
@@ -1184,18 +1183,18 @@
   </div>
 </div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/bodymovin/5.12.2/lottie.min.js"></script>
+<script src="assets/lottie.min.js"></script>
 <script>
   const translations = {
     uz:{
-      offline:"Offline", online:"Online", settings:"Settings", telegram:"Telegram / Yordam", support:"YORDAM",
+      pick:"O‘yinni tanlang",notice:"18+ · Natijalar tasodifiy",offline:"Offline", online:"Online", settings:"Settings", telegram:"Telegram / Yordam", support:"YORDAM",
       rules:"Qoidalar", back:"Orqaga", restart:"Restart", scan:"SCAN", play:"O‘ynash",
       placeBet:"Garov tiking", enterId:"BetWinner ID yozing", save:"Saqlash", close:"Yopish",
-      understood:"Tushundim", rulesTitle:"SAVAS HACK — foydalanish shartlari",
+      understood:"Tushundim", rulesTitle:"TORES — foydalanish shartlari",
       promoRule:"Ro‘yxatdan o‘tishda promokod:", depositRule:"Minimal depozit:",
       idSettingsRule:"BetWinner ID’ni ⚙️ Settings orqali kiriting.",
       onlineRule:"ID formati mos kelsa, mahalliy indikator Online holatiga o‘tadi.",
-      activationTitle:"SAVAS HACK — Faollashtirish",
+      activationTitle:"TORES — Faollashtirish",
       activationText:"ID formati faqat qurilmada tekshiriladi. SCAN tasodifiy demo.",
       responsible:"Mas’uliyat bilan foydalaning • 18+", analyzing:"Demo ishlamoqda...", readyToScan:"Natijani olish uchun SCAN ni bosing",
       rowResult:n=>`Demo: ${n}`, optionResult:n=>`Demo: ${n}`,
@@ -1206,14 +1205,14 @@
       aviatorInstruction:(time,x)=>`Soat ${time} da ${x}x koeffitsientda oling`, signalPause:"1 daqiqa pauza", signalDisclaimer:"Tahlil qilingan signal, natija kafolatlanmaydi"
     },
     ru:{
-      offline:"Офлайн", online:"Онлайн", settings:"Настройки", telegram:"Telegram / Поддержка", support:"ПОМОЩЬ",
+      pick:"Выберите игру",notice:"18+ · Случайные результаты",offline:"Офлайн", online:"Онлайн", settings:"Настройки", telegram:"Telegram / Поддержка", support:"ПОМОЩЬ",
       rules:"Правила", back:"Назад", restart:"Перезапуск", scan:"СКАН", play:"Играть",
       placeBet:"Сделайте ставку", enterId:"Введите BetWinner ID", save:"Сохранить", close:"Закрыть",
-      understood:"Понятно", rulesTitle:"SAVAS HACK — условия использования",
+      understood:"Понятно", rulesTitle:"TORES — условия использования",
       promoRule:"Промокод при регистрации:", depositRule:"Минимальный депозит:",
       idSettingsRule:"Введите BetWinner ID через ⚙️ Настройки.",
       onlineRule:"После успешной проверки ID система перейдёт в режим Онлайн.",
-      activationTitle:"SAVAS HACK — Активация",
+      activationTitle:"TORES — Активация",
       activationText:"Проверяется только формат ID. СКАН — случайное демо.",
       responsible:"Используйте ответственно • 18+", analyzing:"Демо...", readyToScan:"Нажмите СКАН, чтобы получить результат",
       rowResult:n=>`Демо: ${n}`, optionResult:n=>`Демо: ${n}`,
@@ -1224,14 +1223,14 @@
       aviatorInstruction:(time,x)=>`В ${time} заберите на коэффициенте ${x}x`, signalPause:"Пауза 1 минута", signalDisclaimer:"Аналитический сигнал, результат не гарантирован"
     },
     en:{
-      offline:"Offline", online:"Online", settings:"Settings", telegram:"Telegram / Support", support:"SUPPORT",
+      pick:"Choose a game",notice:"18+ · Random results",offline:"Offline", online:"Online", settings:"Settings", telegram:"Telegram / Support", support:"SUPPORT",
       rules:"Rules", back:"Back", restart:"Restart", scan:"SCAN", play:"Play",
       placeBet:"Place your bet", enterId:"Enter BetWinner ID", save:"Save", close:"Close",
-      understood:"Got it", rulesTitle:"SAVAS HACK — terms of use",
+      understood:"Got it", rulesTitle:"TORES — terms of use",
       promoRule:"Registration promo code:", depositRule:"Minimum deposit:",
       idSettingsRule:"Enter your BetWinner ID through ⚙️ Settings.",
       onlineRule:"After successful ID verification, the system will switch Online.",
-      activationTitle:"SAVAS HACK — Activation",
+      activationTitle:"TORES — Activation",
       activationText:"Only ID format is checked. SCAN is a random demo.",
       responsible:"Use responsibly • 18+", analyzing:"Running demo...", readyToScan:"Tap SCAN to get a result",
       rowResult:n=>`Demo: ${n}`, optionResult:n=>`Demo: ${n}`,
@@ -1244,7 +1243,7 @@
   };
 
   const supportedLanguages = ["uz","ru","en"];
-  let currentLanguage = localStorage.getItem("savasV2Language") || "uz";
+  let currentLanguage = localStorage.getItem("toresLanguage") || "uz";
   if(!supportedLanguages.includes(currentLanguage)) currentLanguage = "uz";
 
   function t(key,...args){
@@ -1288,7 +1287,7 @@
   function setLanguage(language){
     if(!supportedLanguages.includes(language)) return;
     currentLanguage = language;
-    localStorage.setItem("savasV2Language",language);
+    localStorage.setItem("toresLanguage",language);
     applyLanguage();
   }
 
@@ -1336,7 +1335,7 @@
       renderer:"svg",
       loop:!lowPowerMode,
       autoplay:true,
-      path:"https://raw.githubusercontent.com/Savasuz/SavasHack/main/assets/info.json?v=1"
+      path:"assets/info.json?v=1"
     });
   }
 
@@ -1347,7 +1346,7 @@
     if(window.lottie && !prefersReducedMotion){
       if(!telegramModalLottie){
         const el=document.getElementById("telegramModalAnimation");
-        telegramModalLottie=lottie.loadAnimation({container:el,renderer:"svg",loop:true,autoplay:false,path:"https://raw.githubusercontent.com/Savasuz/SavasHack/main/assets/telegram-modal.json",rendererSettings:{preserveAspectRatio:"xMidYMid meet"}});
+        telegramModalLottie=lottie.loadAnimation({container:el,renderer:"svg",loop:true,autoplay:false,path:"assets/telegram-modal.json",rendererSettings:{preserveAspectRatio:"xMidYMid meet"}});
         telegramModalLottie.addEventListener("DOMLoaded",()=>{if(!document.hidden && !aviatorModal.classList.contains("hidden"))telegramModalLottie.play();});
       }
       telegramModalLottie.play();
@@ -1375,7 +1374,7 @@
         renderer:"svg",
         loop:!lowPowerMode,
         autoplay:false,
-        path:"https://raw.githubusercontent.com/Savasuz/SavasHack/main/assets/robot-working.json"
+        path:"assets/robot-working.json"
       });
     }
     if(!warningLottieAnimation){
@@ -1384,7 +1383,7 @@
         renderer:"svg",
         loop:!lowPowerMode,
         autoplay:false,
-        path:"https://raw.githubusercontent.com/Savasuz/SavasHack/main/assets/success.json"
+        path:"assets/success.json"
       });
     }
     rulesRobotAnimation.play();
@@ -1426,7 +1425,7 @@
     gradientLoader.addEventListener("DOMLoaded",syncGradientLoader);
   }
   const statusEl = document.getElementById("status");
-  const BETWINNER_ID_KEY = "savasV2BetwinnerId";
+  const BETWINNER_ID_KEY = "toresBetwinnerId";
   const savedBetwinnerId = localStorage.getItem(BETWINNER_ID_KEY) || "";
   let active = /^(?:19|20)\d{8}$/.test(savedBetwinnerId);
   let statusAnimation = null;
@@ -1638,7 +1637,7 @@
       snowBackground.appendChild(layer);
       snowAnimation=lottie.loadAnimation({
         container:layer, renderer:"canvas", loop:true, autoplay:false,
-        path:"https://raw.githubusercontent.com/Savasuz/SavasHack/main/assets/snow.json?v=3",
+        path:"assets/snow.json?v=3",
         rendererSettings:{preserveAspectRatio:"xMidYMid slice",clearCanvas:true}
       });
       snowAnimation.setSpeed(.55);

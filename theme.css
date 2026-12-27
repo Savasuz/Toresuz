@@ -1,0 +1,40 @@
+:root{--line:#453949;--blue1:#ffd582;--blue2:#ff865e;--panel:#201b28;--muted:#cbbfcd}
+html,body{background:#110e18}
+body{background:radial-gradient(ellipse at 10% 0%,#382030,transparent 54%),radial-gradient(ellipse at bottom right,#27203d,transparent 55%),#100e17}
+#snowBackground{opacity:.23}
+.screen,.game-wrap{height:100dvh;overflow-y:auto;align-items:flex-start;padding:calc(86px + var(--safe-top)) max(18px,var(--safe-right)) calc(24px + var(--safe-bottom)) max(18px,var(--safe-left))}
+.panel,.game{margin:auto}
+#menuScreen .panel{max-width:480px;background:none;border:none;box-shadow:none!important;backdrop-filter:none;padding:0}
+.settings,.language-switcher{border:1px solid #ffffff26;background:#271f30;box-shadow:none;border-radius:14px}
+.language-switcher{height:40px;top:calc(20px + var(--safe-top))}
+.language-switcher>span{display:none}
+.language-switcher select{padding:7px}
+.settings-animation,.settings-icon,.info-rules-animation{filter:grayscale(1) brightness(1.7) sepia(1) saturate(2)}
+#gradientLoader{top:calc(45px + var(--safe-top));width:40px;height:40px;filter:hue-rotate(155deg)}
+.panel .panel-heading{justify-content:flex-start;gap:12px;margin-bottom:22px}
+.title{display:flex;align-items:center;gap:10px;color:#fff5eb;background:none;font:italic 1000 33px Arial,sans-serif;letter-spacing:-1.3px}
+.title svg{width:40px;height:40px}
+.info-rules-btn{filter:none}
+.badge{color:#ffc388;letter-spacing:1px;font:700 10px monospace;border:1px solid #fdba793f;padding:4px 7px;border-radius:7px}
+.caption{display:flex;align-items:center;gap:12px;color:#d7cadc;font-size:13px;font-weight:600;text-align:left}
+.caption:after{content:"";flex:1;height:1px;background:#ffffff23}
+.grid{grid-template-columns:1fr;gap:12px;margin-top:14px;counter-reset:tiles}
+.grid .card{counter-increment:tiles;--ink:#30203b;--accent:#f1baff;aspect-ratio:auto;height:clamp(86px,13dvh,126px);border-radius:20px;background:var(--ink);border:1px solid #ffffff21;box-shadow:none;padding:0;align-items:center}
+.grid .card:first-child{--ink:#163630;--accent:#91f0bb}
+.grid .card:nth-child(3){--ink:#40202b;--accent:#ffae92}
+.grid .card:nth-child(4){--ink:#1e2f48;--accent:#9de3ff}
+.grid .card img{height:100%;width:61%;left:auto;right:0;mask-image:linear-gradient(90deg,transparent,#000 45%);-webkit-mask-image:linear-gradient(90deg,transparent,#000 45%)}
+.grid .card-label{position:relative;display:grid;gap:6px;width:auto;height:auto;background:none;padding:0 0 0 19px;color:white;font-size:clamp(18px,5vw,23px);letter-spacing:-.6px;text-shadow:0 1px 5px #0008}
+.grid .card-label:before{content:"0" counter(tiles) "   /";font:700 12px monospace;letter-spacing:2px;color:var(--accent)}
+.grid .card:after{content:"";position:absolute;right:13px;bottom:12px;width:30px;height:30px;border:1px solid #ffffff70;border-radius:50%;background:#100b1cbf url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 5l7 7-7 7' fill='none' stroke='white' stroke-width='2.6'/%3E%3C/svg%3E") center/16px no-repeat}
+.grid .card:hover,.grid .card:focus-visible{border-color:var(--accent)}
+.game,.rules-box,.id-modal,.aviator-modal{background:linear-gradient(155deg,#302337,#171320);border:1px solid #ffffff21;box-shadow:0 16px 50px #0004}
+body button:is(.btn,.mini-btn,.rules-close,.id-action,.aviator-bottom-btn),body .aviator-modal :is(a,button.btn,button.aviator-close){background:linear-gradient(115deg,#ffca80,#ff9567)!important;border-color:transparent!important;color:#291823!important;box-shadow:none}
+body .panel-actions{display:flex;align-items:center;justify-content:space-between;margin:17px 0 0;gap:12px}
+body button.aviator-bottom-btn{margin:0;height:44px;font-size:11px;letter-spacing:1px;border-radius:14px}
+body .aviator-bottom-btn img{filter:brightness(0)!important}
+.note{font-size:12px;text-align:left;color:#d0c2d7;line-height:1.5}
+@media(max-height:540px) and (min-width:600px){.grid{grid-template-columns:1fr 1fr}#menuScreen .panel{max-width:780px}}
+.panel-actions .note{flex:1}
+.settings{padding:0}
+@media(max-height:650px){.panel .panel-heading{margin-bottom:12px}.grid{gap:8px}.grid .card{height:76px}.panel .panel-actions{margin-top:12px}}
