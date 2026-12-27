@@ -18,15 +18,15 @@ body{background:radial-gradient(ellipse at 10% 0%,#382030,transparent 54%),radia
 .badge{color:#ffc388;letter-spacing:1px;font:700 10px monospace;border:1px solid #fdba793f;padding:4px 7px;border-radius:7px}
 .caption{display:flex;align-items:center;gap:12px;color:#d7cadc;font-size:13px;font-weight:600;text-align:left}
 .caption:after{content:"";flex:1;height:1px;background:#ffffff23}
-.grid{grid-template-columns:1fr;gap:12px;margin-top:14px;counter-reset:tiles}
-.grid .card{counter-increment:tiles;--ink:#30203b;--accent:#f1baff;aspect-ratio:auto;height:clamp(86px,13dvh,126px);border-radius:20px;background:var(--ink);border:1px solid #ffffff21;box-shadow:none;padding:0;align-items:center}
+.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px;counter-reset:tiles}
+.grid .card{counter-increment:tiles;--ink:#30203b;--accent:#f1baff;aspect-ratio:auto;height:clamp(146px,44vw,210px);border-radius:20px;background:var(--ink);border:1px solid #ffffff21;box-shadow:none;padding:0;align-items:center}
 .grid .card:first-child{--ink:#163630;--accent:#91f0bb}
 .grid .card:nth-child(3){--ink:#40202b;--accent:#ffae92}
 .grid .card:nth-child(4){--ink:#1e2f48;--accent:#9de3ff}
-.grid .card img{height:100%;width:61%;left:auto;right:0;mask-image:linear-gradient(90deg,transparent,#000 45%);-webkit-mask-image:linear-gradient(90deg,transparent,#000 45%)}
-.grid .card-label{position:relative;display:grid;gap:6px;width:auto;height:auto;background:none;padding:0 0 0 19px;color:white;font-size:clamp(18px,5vw,23px);letter-spacing:-.6px;text-shadow:0 1px 5px #0008}
-.grid .card-label:before{content:"0" counter(tiles) "   /";font:700 12px monospace;letter-spacing:2px;color:var(--accent)}
-.grid .card:after{content:"";position:absolute;right:13px;bottom:12px;width:30px;height:30px;border:1px solid #ffffff70;border-radius:50%;background:#100b1cbf url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 5l7 7-7 7' fill='none' stroke='white' stroke-width='2.6'/%3E%3C/svg%3E") center/16px no-repeat}
+.grid .card img{width:100%;height:calc(100% - 40px);object-fit:cover;mask-image:linear-gradient(#000 70%,transparent);-webkit-mask-image:linear-gradient(#000 70%,transparent)}
+.grid .card-label{position:absolute;inset:auto 0 0;height:48px;width:100%;display:flex;align-items:center;background:none;padding:0 8px 0 12px;color:white;font-size:clamp(15px,4.4vw,20px);letter-spacing:-.4px;white-space:nowrap}
+.grid .card:before{content:"0" counter(tiles);position:absolute;top:10px;left:10px;z-index:1;color:var(--accent);background:#100b1cda;padding:4px 7px;border-radius:8px;font:700 12px monospace}
+.grid .card:after{content:"";position:absolute;right:10px;bottom:11px;width:24px;height:24px;border:1px solid #ffffff70;border-radius:50%;background:#100b1cbf url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 5l7 7-7 7' fill='none' stroke='white' stroke-width='2.6'/%3E%3C/svg%3E") center/16px no-repeat}
 .grid .card:hover,.grid .card:focus-visible{border-color:var(--accent)}
 .game,.rules-box,.id-modal,.aviator-modal{background:linear-gradient(155deg,#302337,#171320);border:1px solid #ffffff21;box-shadow:0 16px 50px #0004}
 body button:is(.btn,.mini-btn,.rules-close,.id-action,.aviator-bottom-btn),body .aviator-modal :is(a,button.btn,button.aviator-close){background:linear-gradient(115deg,#ffca80,#ff9567)!important;border-color:transparent!important;color:#291823!important;box-shadow:none}
@@ -34,7 +34,9 @@ body .panel-actions{display:flex;align-items:center;justify-content:space-betwee
 body button.aviator-bottom-btn{margin:0;height:44px;font-size:11px;letter-spacing:1px;border-radius:14px}
 body .aviator-bottom-btn img{filter:brightness(0)!important}
 .note{font-size:12px;text-align:left;color:#d0c2d7;line-height:1.5}
-@media(max-height:540px) and (min-width:600px){.grid{grid-template-columns:1fr 1fr}#menuScreen .panel{max-width:780px}}
+@media(max-height:540px) and (min-width:600px){#menuScreen .panel{max-width:480px}}
 .panel-actions .note{flex:1}
 .settings{padding:0}
-@media(max-height:650px){.panel .panel-heading{margin-bottom:12px}.grid{gap:8px}.grid .card{height:76px}.panel .panel-actions{margin-top:12px}}
+@media(max-height:650px){.panel .panel-heading{margin-bottom:12px}.grid{gap:8px}.grid .card{height:clamp(108px,22dvh,142px)}.panel .panel-actions{margin-top:12px}}
+
+@media(max-width:359px){.grid .card:after{display:none}.grid .card-label{justify-content:center;padding:0 4px}}
