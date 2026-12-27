@@ -41,6 +41,7 @@ body button.aviator-bottom-btn{margin:0;height:44px;font-size:11px;letter-spacin
   --jade:linear-gradient(155deg,#23664f 0%,#124737 48%,#092c26 100%);
   --depth:inset 0 1px 0 #dbffed40,inset 0 -2px 0 #01181266,0 5px 14px #010c0a40;
 }
+body .aviator-modal :is(button.btn,button.aviator-close,a),
 body :is(button,.language-switcher,.aviator-modal a){
   background:var(--jade)!important;
   border:1px solid var(--rim)!important;
