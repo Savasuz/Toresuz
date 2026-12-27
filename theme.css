@@ -2,7 +2,7 @@
 html,body{background:#110e18}
 body{background:radial-gradient(ellipse at 10% 0%,#382030,transparent 54%),radial-gradient(ellipse at bottom right,#27203d,transparent 55%),#100e17}
 #snowBackground{opacity:.23}
-.screen,.game-wrap{height:100dvh;overflow-y:auto;align-items:flex-start;padding:calc(98px + var(--safe-top)) max(18px,var(--safe-right)) calc(24px + var(--safe-bottom)) max(18px,var(--safe-left))}
+.screen,.game-wrap{height:100vh;height:100dvh;overflow-y:auto;align-items:flex-start;padding:calc(98px + var(--safe-top)) max(18px,var(--safe-right)) calc(24px + var(--safe-bottom)) max(18px,var(--safe-left))}
 .panel,.game{margin:auto}
 #menuScreen .panel{max-width:480px;background:none;border:none;box-shadow:none!important;backdrop-filter:none;padding:0}
 .language-switcher{height:40px;top:calc(20px + var(--safe-top))}
@@ -13,7 +13,6 @@ body{background:radial-gradient(ellipse at 10% 0%,#382030,transparent 54%),radia
 .title{display:flex;align-items:center;gap:10px;color:#fff5eb;background:none;font:italic 1000 33px Arial,sans-serif;letter-spacing:-1.3px}
 .title svg{width:40px;height:40px}
 .info-rules-btn{filter:none}
-.badge{color:#ffc388;letter-spacing:1px;font:700 10px monospace;border:1px solid #fdba793f;padding:4px 7px;border-radius:7px}
 .caption{display:flex;align-items:center;gap:12px;color:#d7cadc;font-size:13px;font-weight:600;text-align:left}
 .caption:after{content:"";flex:1;height:1px;background:#ffffff23}
 .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px;counter-reset:tiles}
@@ -23,7 +22,7 @@ body{background:radial-gradient(ellipse at 10% 0%,#382030,transparent 54%),radia
 .grid .card:before{content:"0" counter(tiles);position:absolute;top:10px;left:10px;z-index:1;color:var(--accent);background:#031b16ed;padding:4px 7px;border-radius:8px;font:700 12px monospace}
 .grid .card:after{content:"";position:absolute;right:10px;bottom:11px;width:24px;height:24px;border:1px solid var(--rim);border-radius:50%;background:#06261fe6 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 5l7 7-7 7' fill='none' stroke='%23a9ffcf' stroke-width='2.6'/%3E%3C/svg%3E") center/16px no-repeat}
 .grid .card:hover,.grid .card:focus-visible{border-color:var(--accent)}
-.game,.rules-box,.id-modal,.aviator-modal{background:linear-gradient(155deg,#302337,#171320);border:1px solid #ffffff21;box-shadow:0 16px 50px #0004}
+.game,.rules-modal,.id-modal,.aviator-modal{background:linear-gradient(155deg,#302337,#171320);border:1px solid #ffffff21;box-shadow:0 16px 50px #0004}
 body .panel-actions{display:flex;align-items:center;justify-content:space-between;margin:17px 0 0;gap:12px}
 body button.aviator-bottom-btn{margin:0;height:44px;font-size:11px;letter-spacing:1px;border-radius:14px}
 .note{font-size:12px;text-align:left;color:#d0c2d7;line-height:1.5}
@@ -79,4 +78,41 @@ body :is(button,.aviator-modal a):focus-visible,body .language-switcher:focus-wi
 body :is(button,.aviator-modal a,.language-switcher):active{scale:.97;filter:brightness(.9)}
 @media(prefers-reduced-motion:reduce){
   body :is(button,.aviator-modal a,.language-switcher){transition:none}
+}
+
+/* Keep the controls reachable with a short viewport or open keyboard. */
+.aviator-overlay,.rules-overlay,.id-overlay{align-items:flex-start;overscroll-behavior:contain}
+.aviator-modal,.rules-modal,.id-modal{margin-block:auto}
+.game{min-height:clamp(390px,calc(100vh - 128px),600px);min-height:clamp(390px,calc(100dvh - 128px),600px)}
+.num-zone{top:auto}
+.result-track{grid-template-columns:repeat(5,minmax(0,1fr))}
+.track-cell,.cup,.id-action{min-width:0}
+.cups{width:100%}
+.cup{width:min(88px,29%);height:auto;aspect-ratio:1}
+.id-actions .id-action{flex:1;padding-inline:6px}
+.info-rules-animation:empty:before{content:"i";font:bold 26px/36px Georgia,serif;color:#d4ffe8}
+#status:empty:before{content:attr(aria-label);display:block;text-align:center;font:bold 13px/72px Arial;color:var(--mint)}
+#onlineYear:empty:before{content:"2027";display:block;text-align:center;font:bold 21px/50px Arial;color:#ffd582}
+.low-power :is(.rules-robot,.rules-warning-icon,.id-animation-wrap,button[aria-label="Telegram kanal"]){display:none!important}
+.low-power :is(.track-cell img,.cup img,.game-title-logo,.settings-icon){filter:none}
+.low-power .num{text-shadow:none}
+.low-power .track-cell.selected{filter:none;outline:3px solid var(--mint)}
+@media(max-height:710px){
+ .game{padding:12px}
+ .game-title-logo-wrap{min-height:48px}
+ .game-title-logo{max-height:48px}
+ .num-zone{gap:8px;padding:6px 0}
+ .num-display,.num{min-height:70px;font-size:70px}
+ .result-track{margin:6px 0}
+ .tip{font-size:17px;min-height:22px}
+ .id-animation-wrap,.rules-robot{display:none}
+}
+@media(max-width:360px){
+ .game{padding-inline:10px}
+ .result-track{gap:5px}
+ .rules-modal,.id-modal,.aviator-modal{padding-inline:12px}
+ .panel-actions .note{font-size:11px}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{animation:none!important;transition:none!important}
 }
