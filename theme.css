@@ -26,12 +26,12 @@ body{background:radial-gradient(ellipse at 10% 0%,#382030,transparent 54%),radia
 body .panel-actions{display:flex;align-items:center;justify-content:space-between;margin:17px 0 0;gap:12px}
 body button.aviator-bottom-btn{margin:0;height:44px;font-size:11px;letter-spacing:1px;border-radius:14px}
 .note{font-size:12px;text-align:left;color:#d0c2d7;line-height:1.5}
-@media(max-height:540px) and (min-width:600px){#menuScreen .panel{max-width:480px}}
+
 .panel-actions .note{flex:1}
 .settings{padding:0}
-@media(max-height:650px){.panel .panel-heading{margin-bottom:12px}.grid{gap:8px}.grid .card{height:clamp(108px,22dvh,142px)}.panel .panel-actions{margin-top:12px}}
 
-@media(max-width:359px){.grid .card:after{display:none}.grid .card-label{justify-content:center;padding:0 4px}}
+
+
 
 /* Shared jade finish for menu, games and dialogs */
 :root{
@@ -115,4 +115,68 @@ body :is(button,.aviator-modal a,.language-switcher):active{scale:.97;filter:bri
 }
 @media(prefers-reduced-motion:reduce){
  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+
+/* Compact phones: leave the fixed controls above the scrollable area. */
+@media (max-width:480px), (max-height:710px){
+  :root{--bar:calc(84px + var(--safe-top));--gutter:clamp(14px,5vw,22px)}
+  .screen,.game-wrap{
+    position:fixed;inset:var(--bar) 0 0;width:auto;min-height:0;height:auto;
+    padding:6px calc(var(--gutter) + var(--safe-right)) calc(14px + var(--safe-bottom)) calc(var(--gutter) + var(--safe-left));
+    overscroll-behavior:contain;
+  }
+  .settings,body .language-switcher{top:calc(9px + var(--safe-top))}
+  .settings{left:calc(var(--gutter) + var(--safe-left));width:44px;height:44px}
+  .settings-icon,.settings-animation{width:40px;height:40px}
+  body .language-switcher{right:calc(var(--gutter) + var(--safe-right))}
+  body .language-switcher select{padding-inline:9px}
+  #status{width:62px;height:62px}
+  #onlineYear{width:86px;height:43px;top:calc(40px + var(--safe-top))}
+  #status:empty:before{line-height:62px}
+  #onlineYear:empty:before{line-height:43px}
+  #menuScreen .panel,.game{min-width:0;max-width:360px}
+  .panel .panel-heading{min-height:44px;margin-bottom:10px}
+  .panel-heading .title{max-width:min(48vw,176px)}
+  .caption{font-size:12px}
+  .grid{gap:9px;margin-top:10px}
+  .grid .card{
+    min-width:0;height:clamp(96px,min(39vw,21vh),162px);
+    height:clamp(96px,min(39vw,21dvh),162px);
+  }
+  .grid .card img{height:calc(100% - 32px)}
+  .grid .card-label{min-height:0;height:38px;font-size:clamp(13px,3.8vw,16px);padding-inline:9px}
+  .grid .card:before{top:7px;left:7px;font-size:10px;padding:3px 5px}
+  .grid .card:after{right:8px;bottom:8px;width:20px;height:20px}
+  body .panel-actions{margin-top:11px;gap:8px}
+  body .panel-actions .note{font-size:11px;min-width:0}
+  body button.aviator-bottom-btn{width:100px;font-size:10px}
+  .game{min-height:clamp(360px,69vh,530px);min-height:clamp(360px,69dvh,530px);padding:12px}
+  .top-actions{gap:6px;margin-bottom:7px}
+  body button.mini-btn{min-width:0;padding:8px 12px;font-size:14px}
+  .game-title{font-size:21px;margin-top:4px}
+  .game-title-logo-wrap{min-height:44px}
+  .game-title-logo{max-height:46px}
+  .num-zone{gap:9px;padding:8px 0;min-width:0}
+  .num,.num-display{font-size:clamp(56px,11vh,92px);min-height:0}
+  .tip{font-size:16px;min-height:20px;overflow-wrap:anywhere}
+  .result-track{gap:5px;margin:5px 0}
+  .cups{gap:6px;margin:6px 0}
+  .btn{padding:12px;font-size:16px}
+  .rules-overlay,.id-overlay,.aviator-overlay{
+    padding:calc(12px + var(--safe-top)) calc(var(--gutter) + var(--safe-right)) calc(12px + var(--safe-bottom)) calc(var(--gutter) + var(--safe-left));
+  }
+  .rules-modal,.id-modal,.aviator-modal{max-width:330px;min-width:0;padding:16px 12px;overflow-wrap:anywhere}
+  .rules-title,.id-title{font-size:16px;margin-bottom:10px}
+  .rules-list,.rules-warning{font-size:13px;line-height:1.4}
+  .rules-warning{padding:9px;margin:12px 0;gap:6px}
+  .rules-warning-copy{min-width:0}
+  .id-animation-wrap,.rules-robot{max-width:100%}
+  .aviator-modal [aria-label="Telegram kanal"]{max-width:100%}
+  #telegramModalAnimation{width:min(156px,55vw)!important;height:90px!important}
+  #aviatorTitle{font-size:18px;padding:8px 40px}
+}
+@media(max-width:379px), (max-height:500px){
+  .grid .card:after{display:none}
+  .grid .card-label{justify-content:center;padding:0 3px;white-space:normal;text-align:center}
+  .rules-warning-icon{display:none}
 }
