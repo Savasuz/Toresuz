@@ -2,13 +2,13 @@
 html,body{background:#110e18}
 body{background:radial-gradient(ellipse at 10% 0%,#382030,transparent 54%),radial-gradient(ellipse at bottom right,#27203d,transparent 55%),#100e17}
 #snowBackground{opacity:.23}
-.screen,.game-wrap{height:100dvh;overflow-y:auto;align-items:flex-start;padding:calc(86px + var(--safe-top)) max(18px,var(--safe-right)) calc(24px + var(--safe-bottom)) max(18px,var(--safe-left))}
+.screen,.game-wrap{height:100dvh;overflow-y:auto;align-items:flex-start;padding:calc(98px + var(--safe-top)) max(18px,var(--safe-right)) calc(24px + var(--safe-bottom)) max(18px,var(--safe-left))}
 .panel,.game{margin:auto}
 #menuScreen .panel{max-width:480px;background:none;border:none;box-shadow:none!important;backdrop-filter:none;padding:0}
 .language-switcher{height:40px;top:calc(20px + var(--safe-top))}
 .language-switcher>span{display:none}
 .language-switcher select{padding:7px}
-#gradientLoader{top:calc(45px + var(--safe-top));width:40px;height:40px;filter:hue-rotate(155deg)}
+#status{top:var(--safe-top)}
 .panel .panel-heading{justify-content:flex-start;gap:12px;margin-bottom:22px}
 .title{display:flex;align-items:center;gap:10px;color:#fff5eb;background:none;font:italic 1000 33px Arial,sans-serif;letter-spacing:-1.3px}
 .title svg{width:40px;height:40px}

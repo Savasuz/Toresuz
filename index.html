@@ -91,7 +91,7 @@
   .settings-animation:empty{display:none}
   .settings.animation-ready .settings-icon{visibility:hidden}
 
-  #gradientLoader{position:fixed;top:calc(78px + var(--safe-top));left:50%;transform:translateX(-50%);width:94px;height:94px;visibility:hidden;z-index:29;pointer-events:none;background:transparent;}
+  #onlineYear{position:fixed;top:calc(46px + var(--safe-top));left:50%;transform:translateX(-50%);width:100px;height:50px;visibility:hidden;z-index:29;pointer-events:none;background:transparent;}
   #status{
     position:fixed;
     top:calc(8px + var(--safe-top));
@@ -1017,7 +1017,7 @@
 </button>
 
 <div id="status"></div>
-<div id="gradientLoader" aria-hidden="true"></div>
+<div id="onlineYear" aria-hidden="true"></div>
 <label class="language-switcher" aria-label="Tilni tanlash">
   <span aria-hidden="true">🌐</span>
   <select id="languageSelect" onchange="setLanguage(this.value)">
@@ -1436,11 +1436,11 @@
     resumeSceneEffects();
   }
 
-  let gradientLoader = null;
-  if(window.lottie && !window.matchMedia("(prefers-reduced-motion: reduce)").matches){
-    gradientLoader = lottie.loadAnimation({container:document.getElementById("gradientLoader"),renderer:"svg",loop:true,autoplay:false,path:"assets/gradient-loader-02.json"});
-    document.addEventListener("visibilitychange",syncGradientLoader);
-    gradientLoader.addEventListener("DOMLoaded",syncGradientLoader);
+  let onlineYear = null;
+  if(window.lottie){
+    onlineYear = lottie.loadAnimation({container:document.getElementById("onlineYear"),renderer:"svg",loop:true,autoplay:false,path:"assets/2027.json"});
+    document.addEventListener("visibilitychange",syncOnlineYear);
+    onlineYear.addEventListener("DOMLoaded",syncOnlineYear);
   }
   const statusEl = document.getElementById("status");
   const BETWINNER_ID_KEY = "toresBetwinnerId";
@@ -1499,13 +1499,13 @@
     betwinnerIdInput.value = betwinnerIdInput.value.replace(/\D/g,"").slice(0,10);
   });
 
-  function syncGradientLoader(){
-    const el=document.getElementById("gradientLoader");
-    el.style.visibility=active && gradientLoader ? "visible" : "hidden";
-    if(gradientLoader){if(active && !document.hidden)gradientLoader.play();else gradientLoader.pause();}
+  function syncOnlineYear(){
+    const el=document.getElementById("onlineYear");
+    el.style.visibility=active && onlineYear ? "visible" : "hidden";
+    if(onlineYear){if(active && !document.hidden && !prefersReducedMotion)onlineYear.play();else onlineYear.pause();}
   }
   function updateStatus(){
-    syncGradientLoader();
+    syncOnlineYear();
     statusEl.setAttribute("aria-label",active ? t("online") : t("offline"));
     if(!statusAnimation || lastStatusState === active) return;
     if(active) statusAnimation.playSegments([0,40],true);
