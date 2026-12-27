@@ -1,0 +1,1708 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<title>SAVAS HACK — Game Analyzer</title>
+
+<style>
+  :root{
+    --blue1:#33d6ff;
+    --blue2:#625bff;
+    --panel:#07111f;
+    --line:rgba(72,153,255,.28);
+    --text:#f4f8ff;
+    --muted:#b7c7de;
+    --green:#42ffb0;
+    --red:#ff4b5c;
+    --safe-top:env(safe-area-inset-top,0px);
+    --safe-right:env(safe-area-inset-right,0px);
+    --safe-bottom:env(safe-area-inset-bottom,0px);
+    --safe-left:env(safe-area-inset-left,0px);
+  }
+
+  *{
+    box-sizing:border-box;
+    -webkit-tap-highlight-color:transparent;
+  }
+
+  html,body{
+    margin:0;
+    width:100%;
+    height:100%;
+    overflow:hidden;
+    font-family:Arial,sans-serif;
+    background:#000000;
+    color:var(--text);
+  }
+
+  #snowBackground{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.55;overflow:hidden}
+  .screen,.game-wrap{position:relative;z-index:1}
+  #snowBackground svg,#snowBackground canvas{display:block;width:100%;height:100%}
+  #snowBackground.snow-ready .fine-snow{display:none}
+  #snowBackground.snow-paused .fine-snow{animation-play-state:paused}
+  .fine-snow{position:absolute;top:-8px;border-radius:50%;background:#f4f8ff;box-shadow:0 0 2px rgba(255,255,255,.3);pointer-events:none;animation:fineSnow linear infinite}
+  @keyframes fineSnow{0%{transform:translate3d(0,0,0)}50%{transform:translate3d(var(--drift),50vh,0)}100%{transform:translate3d(0,calc(100vh + 16px),0)}}
+  @media(prefers-reduced-motion:reduce){.fine-snow{animation-play-state:paused}}
+
+  html.low-power *{
+    -webkit-backdrop-filter:none!important;
+    backdrop-filter:none!important;
+  }
+
+  html.low-power .panel,
+  html.low-power .game,
+  html.low-power .aviator-modal,
+  html.low-power .rules-box,
+  html.low-power .id-modal{
+    box-shadow:0 14px 34px rgba(0,0,0,.38)!important;
+  }
+
+  .settings{
+    position:fixed;
+    top:calc(16px + var(--safe-top));
+    left:calc(16px + var(--safe-left));
+    font-size:28px;
+    cursor:pointer;
+    z-index:30;
+    width:48px;
+    height:48px;
+    display:grid;
+    place-items:center;
+    border-radius:16px;
+    background:rgba(8,20,38,.72);
+    border:1px solid rgba(85,176,255,.3);
+    box-shadow:0 12px 35px rgba(0,0,0,.35);
+    backdrop-filter:blur(12px);
+    overflow:hidden;
+  }
+
+  .settings-icon,.settings-animation{
+    width:46px;
+    height:46px;
+    display:block;
+    border-radius:50%;
+    object-fit:cover;
+    grid-area:1 / 1;
+  }
+  .settings-animation{pointer-events:none}
+  .settings-animation{scale:1.38}
+  .settings-animation:empty{display:none}
+  .settings.animation-ready .settings-icon{visibility:hidden}
+
+  #gradientLoader{position:fixed;top:calc(78px + var(--safe-top));left:50%;transform:translateX(-50%);width:94px;height:94px;visibility:hidden;z-index:29;pointer-events:none;background:transparent;}
+  #status{
+    position:fixed;
+    top:calc(8px + var(--safe-top));
+    left:50%;
+    transform:translateX(-50%);
+    z-index:30;
+    width:72px;
+    height:72px;
+  }
+
+  .language-switcher{
+    position:fixed;
+    top:calc(25px + var(--safe-top));
+    right:calc(16px + var(--safe-right));
+    z-index:31;
+    height:30px;
+    display:flex;
+    align-items:center;
+    gap:5px;
+    padding:0 8px;
+    border-radius:12px;
+    background:rgba(8,20,38,.82);
+    border:1px solid rgba(85,176,255,.32);
+    box-shadow:0 8px 24px rgba(0,0,0,.3),0 0 14px rgba(51,214,255,.08);
+    backdrop-filter:blur(12px);
+    -webkit-backdrop-filter:blur(12px);
+  }
+
+  .language-switcher > span{font-size:14px;line-height:1}
+
+  .language-switcher select{
+    appearance:none;
+    -webkit-appearance:none;
+    border:0;
+    outline:0;
+    color:#f4f8ff;
+    background:transparent;
+    font-size:12px;
+    font-weight:800;
+    cursor:pointer;
+    padding:0 1px;
+  }
+
+  .language-switcher select option{background:#07111f;color:#f4f8ff}
+
+  .support{
+    display:block;
+    margin-top:12px;
+    color:#47b8ff;
+    text-decoration:none;
+    font-size:15px;
+  }
+
+  .screen{
+    width:100%;
+    min-height:100vh;
+    min-height:100dvh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    padding:86px 18px 24px;
+  }
+
+  .panel{
+    width:100%;
+    max-width:380px;
+    background:#0B1426;
+    border:1px solid var(--line);
+    border-radius:28px;
+    box-shadow:0 30px 80px rgba(0,0,0,.5),0 0 44px rgba(24,119,255,.15),inset 0 1px 0 rgba(255,255,255,.06);
+    backdrop-filter:blur(8px);
+    -webkit-backdrop-filter:blur(8px);
+    padding:22px 18px;
+    text-align:center;
+  }
+
+  .title{
+    margin:0;
+    font-size:28px;
+    font-weight:800;
+    letter-spacing:-1px;
+    background:linear-gradient(90deg,#fff,#8ddfff);
+    -webkit-background-clip:text;
+    color:transparent;
+  }
+
+  .panel-heading{
+    position:relative;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:10px;
+    margin:0 0 8px;
+  }
+
+  .info-rules-btn{position:absolute;right:0;top:50%;transform:translateY(-50%);width:40px;height:40px;padding:2px;border:0;background:transparent;cursor:pointer;filter:drop-shadow(0 0 8px rgba(51,214,255,.28))}
+  .info-rules-animation{width:100%;height:100%;pointer-events:none}
+
+  .message-btn{position:absolute;left:0;top:50%;transform:translateY(-50%);width:40px;height:40px;padding:7px;border:0;border-radius:50%;color:#dff8ff;background:rgba(7,77,112,.82);cursor:pointer;display:grid;place-items:center;box-shadow:0 0 16px rgba(51,214,255,.18)}
+  .message-btn svg{width:24px;height:24px;fill:currentColor}
+  .message-badge{position:absolute;top:1px;right:1px;width:10px;height:10px;border-radius:50%;background:#ff405d;border:2px solid #07111f;box-shadow:0 0 8px rgba(255,64,93,.8)}
+  .notification-overlay{position:fixed;inset:0;z-index:96;display:grid;place-items:center;padding:22px;background:rgba(0,3,10,.78);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+  .notification-modal{position:relative;width:min(100%,360px);max-height:85dvh;overflow-y:auto;padding:22px;border-radius:22px;border:1px solid rgba(100,155,225,.25);background:linear-gradient(155deg,#0d1c30,#080f1e);box-shadow:0 24px 70px rgba(0,0,0,.55);text-align:left}
+  .notification-header{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+  .notification-icon{width:42px;height:42px;flex:0 0 42px;display:grid;place-items:center;border-radius:13px;background:rgba(51,214,255,.08);border:1px solid rgba(51,214,255,.18);color:#65d8ff}
+  .notification-icon svg{width:23px;height:23px}
+  #christmasNews{width:100%;aspect-ratio:1125/291.60946245652787;margin:-5px 0 12px;pointer-events:none;overflow:hidden}
+  #christmasNews:empty{display:none}
+  .notification-title{margin:0;font-size:20px;font-weight:750;letter-spacing:-.3px}
+  .notification-text{margin:0;padding:15px 0;border-top:1px solid rgba(140,180,230,.12);color:#e9f2ff;font-size:16px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere}
+  .notification-time{display:block;color:#91a5c0;font-size:12px;font-variant-numeric:tabular-nums}
+  .notification-time:empty{display:none}
+  .notification-close{width:100%;margin-top:18px;padding:11px;border:1px solid rgba(100,155,225,.26);border-radius:12px;background:#00A8F3;color:#07111f;font-size:14px;font-weight:700;cursor:pointer}
+
+  .aviator-bottom-btn{width:112px;height:40px;margin-top:14px;padding:0 5px;border-radius:14px;border:1px solid rgba(100,155,225,.26);background:#00A8F3;color:#07111f;display:flex;align-items:center;justify-content:center;gap:5px;font-size:10px;font-weight:800;cursor:pointer;white-space:nowrap}
+  .sub{
+    margin:0 0 14px;
+    color:var(--muted);
+    font-size:14px;
+  }
+
+  input{
+    width:100%;
+    padding:14px 12px;
+    border:none;
+    outline:none;
+    border-radius:16px;
+    text-align:center;
+    font-size:16px;
+    background:rgba(4,13,27,.8);
+    border:1px solid rgba(75,155,255,.18);
+    color:white;
+    margin-top:8px;
+    transition:border-color .2s,box-shadow .2s;
+  }
+
+  input:focus{border-color:rgba(51,214,255,.75);box-shadow:0 0 0 4px rgba(51,214,255,.08)}
+
+  .btn{
+    width:100%;
+    border:none;
+    border-radius:22px;
+    padding:16px 18px;
+    background:#00A8F3;
+    color:#07111f;
+    font-size:18px;
+    font-weight:800;
+    cursor:pointer;
+    box-shadow:0 8px 22px rgba(0,168,243,.16);
+    transition:transform .18s ease,filter .18s ease;
+  }
+
+  .btn:hover{filter:brightness(1.1);transform:translateY(-2px)}
+  .btn:active{transform:translateY(1px) scale(.99)}
+
+  .grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:12px;
+    margin-top:16px;
+  }
+
+  .card{
+    position:relative;
+    overflow:hidden;
+    background:#0B1426;
+    border:1px solid var(--line);
+    border-radius:20px;
+    min-height:0;
+    aspect-ratio:1.28 / 1;
+    display:flex;
+    justify-content:flex-start;
+    align-items:stretch;
+    text-align:center;
+    font-weight:800;
+    font-size:18px;
+    cursor:pointer;
+    box-shadow:0 0 14px rgba(24,119,255,.08);
+    transition:transform .2s ease,border-color .2s ease,background .2s ease;
+  }
+
+  .card:hover{transform:translateY(-3px);border-color:rgba(66,255,176,.6);background:#0B1426}
+
+  .card img{
+    position:absolute;
+    top:0;
+    left:0;
+    width:100%;
+    height:calc(100% - 42px);
+    flex:none;
+    min-height:0;
+    object-fit:cover;
+    padding:0;
+    background:none;
+    transition:transform .35s ease,filter .35s ease;
+  }
+
+  .card img[alt="Apple"]{object-position:50% 48%}
+  .card img[alt="Thimbles"]{object-position:50% 56%}
+  .card img[alt="Kamikaze"]{object-position:48% 50%}
+  .card img[alt="Swamp"]{object-position:50% 48%}
+
+  .card:hover img{transform:scale(1.025);filter:saturate(1.1)}
+
+  .card .card-label{
+    position:absolute;
+    left:0;
+    bottom:0;
+    z-index:2;
+    width:100%;
+    height:42px;
+    min-height:42px;
+    flex:none;
+    padding:0 11px;
+    text-align:left;
+    display:flex;
+    align-items:center;
+    background:#0B1426;
+    color:#f4f8ff;
+    text-shadow:none;
+    font-size:15px;
+  }
+
+  .game-wrap{
+    width:100%;
+    min-height:100vh;
+    min-height:100dvh;
+    display:none;
+    justify-content:center;
+    align-items:center;
+    padding:86px 18px 24px;
+  }
+
+  .game{
+    position:relative;
+    width:100%;
+    max-width:380px;
+    min-height:620px;
+    background:#0B1426;
+    border:1px solid var(--line);
+    border-radius:30px;
+    box-shadow:0 30px 80px rgba(0,0,0,.48),0 0 45px rgba(24,119,255,.14),inset 0 1px 0 rgba(255,255,255,.06);
+    backdrop-filter:blur(8px);
+    -webkit-backdrop-filter:blur(8px);
+    padding:20px 18px 24px;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+  }
+
+  .top-actions{
+    width:100%;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:14px;
+  }
+
+  .mini-btn{
+    width:92px;
+    padding:12px 12px;
+    border:none;
+    border-radius:20px;
+    background:#00A8F3;
+    color:#07111f;
+    font-size:16px;
+    font-weight:800;
+    cursor:pointer;
+    box-shadow:0 8px 22px rgba(0,168,243,.16);
+  }
+
+  .game-title{
+    margin-top:8px;
+    font-size:24px;
+    font-weight:900;
+    letter-spacing:.4px;
+    text-align:center;
+  }
+
+  .game-title-logo-wrap{
+    width:100%;
+    min-height:68px;
+    margin-top:0;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+  }
+
+  .game-title-logo{
+    display:block;
+    width:auto;
+    height:auto;
+    max-width:88%;
+    max-height:68px;
+    object-fit:contain;
+    filter:drop-shadow(0 0 10px rgba(51,214,255,.12));
+  }
+
+  .game-title-logo-kamikaze{max-width:82%;max-height:64px;filter:drop-shadow(0 0 12px rgba(255,48,48,.2))}
+  .game-title-logo-thimbles{max-width:84%;max-height:68px}
+
+  .game-badge{
+    width:76px;
+    height:76px;
+    margin:8px auto 0;
+    display:grid;
+    place-items:center;
+    border-radius:22px;
+    font-size:42px;
+    background:rgba(4,13,27,.58);
+    border:1px solid rgba(85,176,255,.34);
+    box-shadow:inset 0 0 24px rgba(51,214,255,.09),0 12px 30px rgba(0,0,0,.3);
+  }
+
+  .apple-game,
+  .kamikaze-game,
+  .swamp-game,
+  .thimbles-game{
+    background:#0B1426;
+  }
+
+  .result-track{
+    width:100%;
+    display:grid;
+    grid-template-columns:repeat(5,1fr);
+    gap:8px;
+    margin:20px 0 4px;
+  }
+
+  .track-cell{
+    height:52px;
+    display:grid;
+    place-items:center;
+    border-radius:14px;
+    font-size:24px;
+    background:rgba(4,13,27,.72);
+    border:1px solid rgba(85,176,255,.24);
+    opacity:.62;
+    transition:.15s ease;
+  }
+
+  .track-cell img{
+    width:42px;
+    height:42px;
+    display:block;
+    object-fit:contain;
+    border:none;
+    background:transparent;
+  }
+
+  .track-cell.selected{
+    opacity:1;
+    transform:translateY(-5px) scale(1.05);
+    border-color:#8ddfff;
+    background:linear-gradient(145deg,#33d6ff,#625bff);
+    box-shadow:0 0 22px rgba(51,214,255,.48);
+  }
+
+  .swamp-game .track-cell.selected{
+    border-color:#68ff9b;
+    background:linear-gradient(145deg,#1bbd65,#08743c);
+    box-shadow:0 0 22px rgba(48,255,135,.38);
+  }
+
+  .apple-game .track-cell{
+    height:auto;
+    aspect-ratio:1;
+    border:0;
+    border-radius:50%;
+    background:transparent;
+    opacity:.72;
+  }
+
+  .apple-game .track-cell img{
+    width:100%;
+    height:100%;
+    border-radius:50%;
+    filter:drop-shadow(0 7px 9px rgba(0,0,0,.38));
+  }
+
+  .apple-game .track-cell.selected{
+    border:0;
+    border-radius:50%;
+    background:transparent;
+    box-shadow:none;
+    filter:drop-shadow(0 0 12px rgba(68,255,110,.95));
+  }
+
+  .kamikaze-game .track-cell{
+    height:auto;
+    aspect-ratio:1;
+    border:0;
+    border-radius:16px;
+    background:url('https://raw.githubusercontent.com/Savasuz/SavasHack/main/assets/kamikaze-water-tile.webp') center/100% 100% no-repeat;
+    color:#ffffff;
+    font-size:25px;
+    font-weight:900;
+    opacity:.72;
+    text-shadow:0 2px 5px rgba(0,48,92,.9);
+    box-shadow:none;
+  }
+
+  .kamikaze-game .track-cell.selected{
+    border:0;
+    background:url('https://raw.githubusercontent.com/Savasuz/SavasHack/main/assets/kamikaze-water-tile.webp') center/100% 100% no-repeat;
+    box-shadow:none;
+    filter:drop-shadow(0 0 13px rgba(74,216,255,.98));
+  }
+
+  .swamp-game .track-cell{
+    height:auto;
+    aspect-ratio:1;
+    border:0;
+    border-radius:50%;
+    background:transparent;
+    opacity:.72;
+    box-shadow:none;
+  }
+
+  .swamp-game .track-cell img{
+    width:100%;
+    height:100%;
+    border-radius:50%;
+    filter:drop-shadow(0 7px 9px rgba(0,0,0,.38));
+  }
+
+  .swamp-game .track-cell.selected{
+    border:0;
+    border-radius:50%;
+    background:transparent;
+    box-shadow:none;
+    filter:drop-shadow(0 0 12px rgba(68,255,110,.95));
+  }
+
+  .scan-label{
+    color:#8ddfff;
+    font-size:12px;
+    font-weight:900;
+    letter-spacing:2px;
+  }
+
+  .num-zone{
+    flex:1;
+    width:100%;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    align-items:center;
+    text-align:center;
+    gap:16px;
+    padding-top:10px;
+    padding-bottom:10px;
+    position:relative;
+    top:-26px;
+  }
+
+  .num{
+    font-size:128px;
+    line-height:1;
+    font-weight:900;
+    color:#ffffff;
+    text-shadow:0 0 18px rgba(51,214,255,.38),0 0 55px rgba(98,91,255,.3);
+    min-height:128px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+  }
+
+  .num-display{min-height:128px;display:flex;align-items:center;justify-content:center}
+
+  .tip{
+    min-height:28px;
+    font-size:22px;
+    font-weight:800;
+    color:#dfe9f7;
+  }
+
+  .hint{
+    color:var(--muted);
+    font-size:14px;
+    margin-top:-4px;
+  }
+
+  .bottom{
+    width:100%;
+    margin-top:auto;
+  }
+
+  .cups{
+    display:flex;
+    justify-content:center;
+    gap:10px;
+    margin-top:10px;
+    margin-bottom:14px;
+  }
+
+  .cup{
+    position:relative;
+    width:88px;
+    height:88px;
+    border:0;
+    background:transparent;
+    display:grid;
+    place-items:center;
+    transition:all .18s ease;
+  }
+
+  .cup img{
+    width:100%;
+    height:100%;
+    object-fit:contain;
+    filter:drop-shadow(0 12px 12px rgba(0,0,0,.38));
+    pointer-events:none;
+  }
+
+  .cup span{
+    position:absolute;
+    inset:0;
+    display:grid;
+    place-items:center;
+    padding-top:8px;
+    color:#3c1700;
+    font-size:27px;
+    font-weight:900;
+    text-shadow:0 1px 1px rgba(255,246,171,.9);
+    pointer-events:none;
+  }
+
+  .cup.active{
+    outline:none;
+    transform:translateY(-8px) scale(1.08);
+    box-shadow:none;
+    filter:drop-shadow(0 0 13px rgba(66,255,123,.95));
+  }
+
+  .rules-btn{
+    margin-top:14px;
+    height:40px;
+    padding:0 16px;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:4px;
+    border-radius:14px;
+    border:1px solid rgba(85,176,255,.34);
+    background:rgba(7,20,38,.82);
+    color:#f4f8ff;
+    font-size:14px;
+    font-weight:800;
+    cursor:pointer;
+    box-shadow:0 0 18px rgba(51,214,255,.1),inset 0 1px 0 rgba(255,255,255,.06);
+    transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease;
+  }
+
+  .rules-btn:hover{
+    transform:translateY(-2px);
+    border-color:rgba(51,214,255,.72);
+    box-shadow:0 0 22px rgba(51,214,255,.2);
+  }
+
+  .panel-actions{
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    gap:10px;
+    flex-wrap:wrap;
+  }
+
+  .android-btn{
+    width:44px;
+    height:40px;
+    margin-top:14px;
+    padding:3px;
+    border-radius:14px;
+    border:1px solid rgba(85,176,255,.34);
+    background:rgba(7,20,38,.82);
+    cursor:pointer;
+    box-shadow:0 0 18px rgba(51,214,255,.1),inset 0 1px 0 rgba(255,255,255,.06);
+  }
+
+  .android-animation{width:100%;height:100%;pointer-events:none}
+
+  .activity-pill{
+    min-width:108px;
+    height:40px;
+    margin-top:14px;
+    padding:4px 10px 4px 6px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:5px;
+    border-radius:14px;
+    border:1px solid rgba(66,255,176,.28);
+    background:rgba(5,24,28,.82);
+    box-shadow:0 0 18px rgba(66,255,176,.08),inset 0 1px 0 rgba(255,255,255,.05);
+    color:#eafff8;
+  }
+
+  .activity-animation{width:26px;height:26px;flex:0 0 26px;pointer-events:none}
+  .activity-copy{display:flex;flex-direction:column;align-items:flex-start;line-height:1.05;white-space:nowrap}
+  .activity-label{font-size:8px;letter-spacing:.035em;color:rgba(138,181,174,.72);font-weight:700}
+  .activity-value{font-size:13px;color:#58f5b0;font-weight:900}
+
+  .aviator-overlay{
+    position:fixed;
+    inset:0;
+    z-index:140;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:max(18px,var(--safe-top)) 18px max(18px,var(--safe-bottom));
+    background:rgba(0,3,10,.84);
+    backdrop-filter:blur(10px);
+    -webkit-backdrop-filter:blur(10px);
+    overflow-y:auto;
+  }
+
+  .aviator-modal{
+    position:relative;
+    width:100%;
+    max-width:360px;
+    padding:20px 18px 18px;
+    border-radius:26px;
+    border:1px solid rgba(69,151,255,.42);
+    background:
+      radial-gradient(circle at 50% 16%,rgba(174,35,68,.18),transparent 34%),
+      linear-gradient(155deg,rgba(8,24,45,.99),rgba(2,7,17,.99));
+    text-align:center;
+    box-shadow:0 28px 80px rgba(0,0,0,.72),0 0 34px rgba(44,132,255,.2);
+  }
+
+  .aviator-close{
+    position:absolute;
+    top:12px;
+    right:12px;
+    width:34px;
+    height:34px;
+    border:1px solid rgba(104,166,255,.28);
+    border-radius:12px;
+    background:rgba(4,13,27,.78);
+    color:#cfe3ff;
+    font-size:20px;
+    cursor:pointer;
+  }
+
+  @keyframes aviatorGlow{50%{filter:brightness(1.16);transform:scale(1.025)}}
+
+  .download-overlay{
+    position:fixed;
+    inset:0;
+    z-index:130;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:22px;
+    background:rgba(0,3,10,.82);
+    backdrop-filter:blur(9px);
+    -webkit-backdrop-filter:blur(9px);
+  }
+
+  .download-modal{
+    width:100%;
+    max-width:340px;
+    padding:22px 20px 18px;
+    border-radius:24px;
+    border:1px solid rgba(75,155,255,.48);
+    background:linear-gradient(150deg,rgba(8,24,45,.99),rgba(2,8,18,.99));
+    text-align:center;
+    box-shadow:0 24px 70px rgba(0,0,0,.68),0 0 32px rgba(51,150,255,.22);
+  }
+
+  .download-modal-icon{width:74px;height:74px;margin:0 auto 7px}
+  .download-title{margin:0;color:#fff;font-size:18px;line-height:1.45}
+  .download-actions{display:flex;justify-content:center;gap:10px;margin-top:18px}
+  .download-action{min-width:118px;padding:11px 14px;border-radius:14px;border:1px solid rgba(85,176,255,.32);background:rgba(7,20,38,.86);color:#eaf3ff;font-weight:800;cursor:pointer}
+  .download-action.primary{border:0;background:linear-gradient(90deg,var(--blue1),var(--blue2));color:#fff}
+
+  .rules-overlay{
+    position:fixed;
+    inset:0;
+    z-index:100;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:22px;
+    background:rgba(0,3,10,.78);
+    backdrop-filter:blur(9px);
+    -webkit-backdrop-filter:blur(9px);
+    overflow-y:auto;
+    padding-top:max(22px,var(--safe-top));
+    padding-bottom:max(22px,var(--safe-bottom));
+  }
+
+  .rules-modal{
+    width:100%;
+    max-width:360px;
+    padding:22px 20px 19px;
+    border-radius:24px;
+    border:1px solid rgba(75,155,255,.48);
+    background:linear-gradient(150deg,rgba(8,24,45,.98),rgba(2,8,18,.98));
+    color:#f4f8ff;
+    text-align:left;
+    box-shadow:0 24px 70px rgba(0,0,0,.65),0 0 32px rgba(51,150,255,.22),inset 0 1px 0 rgba(255,255,255,.06);
+  }
+
+  .rules-title{
+    margin:0 0 17px;
+    color:#ffffff;
+    font-size:19px;
+    line-height:1.3;
+    text-align:center;
+  }
+
+  .rules-robot{
+    width:150px;
+    height:82px;
+    margin:0 auto 8px;
+  }
+
+  .rules-list{
+    margin:0;
+    padding-left:20px;
+    color:#eef5ff;
+    font-size:14px;
+    line-height:1.55;
+  }
+
+  .rules-list li+li{margin-top:8px}
+
+  .rules-warning{
+    margin:18px 0 16px;
+    padding:12px 13px;
+    border-radius:15px;
+    border:1px solid rgba(255,189,75,.26);
+    background:rgba(255,151,30,.07);
+    color:#f8fbff;
+    font-size:13px;
+    line-height:1.5;
+    display:flex;
+    align-items:flex-start;
+    gap:10px;
+  }
+
+  .rules-warning-icon{
+    width:46px;
+    height:46px;
+    flex:0 0 46px;
+    margin-top:1px;
+  }
+
+  .rules-warning-copy strong{
+    display:block;
+    margin-bottom:3px;
+    color:#ffffff;
+    font-size:14px;
+  }
+
+  .rules-close{
+    display:block;
+    margin:0 auto;
+    padding:10px 20px;
+    border:0;
+    border-radius:14px;
+    background:#00A8F3;
+    color:#07111f;
+    font-size:14px;
+    font-weight:800;
+    cursor:pointer;
+    box-shadow:0 8px 22px rgba(0,168,243,.16);
+  }
+
+  .id-overlay{
+    position:fixed;
+    inset:0;
+    z-index:110;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:22px;
+    background:rgba(0,3,10,.8);
+    backdrop-filter:blur(9px);
+    -webkit-backdrop-filter:blur(9px);
+    overflow-y:auto;
+    padding-top:max(22px,var(--safe-top));
+    padding-bottom:max(22px,var(--safe-bottom));
+  }
+
+  .id-modal{
+    width:100%;
+    max-width:340px;
+    padding:18px 18px 17px;
+    border-radius:24px;
+    border:1px solid rgba(75,155,255,.48);
+    background:linear-gradient(150deg,rgba(8,24,45,.98),rgba(2,8,18,.98));
+    box-shadow:0 24px 70px rgba(0,0,0,.68),0 0 32px rgba(51,150,255,.22),inset 0 1px 0 rgba(255,255,255,.06);
+    text-align:center;
+    overflow:hidden;
+  }
+
+  .id-animation-wrap{
+    position:relative;
+    width:200px;
+    height:138px;
+    margin:0 auto 2px;
+    overflow:hidden !important;
+    contain:layout paint;
+  }
+
+  .id-logo{
+    position:absolute;
+    z-index:3;
+    top:55%;
+    left:38%;
+    width:24px;
+    height:auto;
+    transform:translate(-50%,-50%);
+    object-fit:contain;
+    opacity:.96;
+    filter:drop-shadow(0 0 5px rgba(117,255,0,.7));
+    pointer-events:none;
+    animation:moneyFloat 2.4s ease-in-out infinite;
+  }
+
+  @keyframes moneyFloat{
+    0%,100%{transform:translate(-50%,-50%)}
+    50%{transform:translate(-50%,calc(-50% - 4px))}
+  }
+
+  .id-animation{
+    position:absolute;
+    inset:0;
+    z-index:2;
+    width:100% !important;
+    height:100% !important;
+    overflow:hidden !important;
+  }
+
+  .id-animation svg{
+    width:100% !important;
+    height:100% !important;
+    max-width:100% !important;
+    max-height:100% !important;
+  }
+
+  .id-title{
+    margin:0 0 8px;
+    color:#ffffff;
+    font-size:18px;
+    font-weight:800;
+  }
+
+  .id-input{margin:0}
+
+  .id-actions{
+    display:flex;
+    justify-content:center;
+    gap:10px;
+    margin-top:14px;
+  }
+
+  .id-action{
+    min-width:104px;
+    padding:11px 15px;
+    border-radius:14px;
+    border:1px solid rgba(85,176,255,.3);
+    background:rgba(7,20,38,.82);
+    color:#dfe9f7;
+    font-size:14px;
+    font-weight:800;
+    cursor:pointer;
+  }
+
+  .id-action.primary{
+    border:0;
+    color:#07111f;
+    background:#00A8F3;
+    box-shadow:0 8px 22px rgba(0,168,243,.16);
+  }
+
+  .active{
+    outline:4px solid var(--green);
+    transform:translateY(-6px) scale(1.04);
+    box-shadow:0 0 24px rgba(66,255,123,.42);
+  }
+
+  .hidden{
+    display:none !important;
+  }
+
+  @media(max-width:480px){
+    .screen,.game-wrap{padding-left:14px;padding-right:14px}
+    .panel{border-radius:24px;padding:20px 15px}
+    .game{min-height:590px;border-radius:26px}
+    .num{font-size:112px}
+    .settings{top:calc(12px + var(--safe-top));left:calc(12px + var(--safe-left));width:44px;height:44px;font-size:24px}
+    .settings-icon,.settings-animation{width:42px;height:42px}
+    .language-switcher{top:calc(20px + var(--safe-top));right:calc(12px + var(--safe-right));height:28px}
+    .panel-heading{gap:7px}
+  }
+.card{border-radius:22px 8px 22px 8px} .activity-pill{display:none!important}#messageButton{display:none!important}.panel-heading{position:relative;justify-content:center}.panel-heading .info-rules-btn{position:absolute;right:0}button.btn,button.mini-btn,button.rules-close,button.id-action,button.download-action,button.aviator-bottom-btn,button.settings-btn,button.lang-btn,.aviator-modal .btn,.aviator-modal .aviator-close,.aviator-modal a{background:#00A8F3!important;color:#fff!important;border-color:#00A8F3!important} .aviator-bottom-btn img{filter:brightness(0) invert(1)!important}button.info-rules-btn,.aviator-modal button[aria-label="Telegram kanal"]{background:transparent!important;border-color:transparent!important;box-shadow:none!important}.settings-animation,.settings-icon{scale:0.85;transform-origin:center}</style>
+</head>
+<body>
+
+<div id="snowBackground" aria-hidden="true"></div>
+<script>
+(function(){
+ const bg=document.getElementById("snowBackground");
+ const count=(navigator.hardwareConcurrency && navigator.hardwareConcurrency<=4)?20:32;
+ for(let i=0;i<count;i++){
+  const flake=document.createElement("i");
+  const size=1+Math.random()*2;
+  flake.className="fine-snow";
+  flake.style.cssText="left:"+Math.random()*100+"%;width:"+size+"px;height:"+size+"px;opacity:"+(0.35+Math.random()*.6)+";--drift:"+(Math.random()*48-24)+"px;animation-duration:"+(12+Math.random()*16)+"s;animation-delay:-"+Math.random()*28+"s";
+  bg.appendChild(flake);
+ }
+})();
+</script>
+
+<div class="settings" onclick="setID()" aria-label="Sozlamalarni ochish">
+  <img class="settings-icon" src="https://raw.githubusercontent.com/Savasuz/SavasHack/main/assets/settings-flat-v2.webp" alt="Sozlamalar">
+  <div class="settings-animation" aria-hidden="true"></div>
+</div>
+
+<div id="status"></div>
+<div id="gradientLoader" aria-hidden="true"></div>
+<label class="language-switcher" aria-label="Tilni tanlash">
+  <span aria-hidden="true">🌐</span>
+  <select id="languageSelect" onchange="setLanguage(this.value)">
+    <option value="uz">🇺🇿 UZ</option>
+    <option value="ru">🇷🇺 RU</option>
+    <option value="en">🇬🇧 EN</option>
+  </select>
+</label>
+
+<!-- MENU -->
+<div id="menuScreen" class="screen">
+  <div class="panel">
+    <div class="panel-heading">
+      <div class="title">SAVAS HACK</div>
+      <button class="info-rules-btn" type="button" onclick="openRules()" aria-label="Qoidalar">
+        <div id="infoRulesAnimation" class="info-rules-animation" aria-hidden="true"></div>
+      </button>
+    </div>
+    <div class="grid">
+      <div class="card" onclick="openGame('apple')"><img src="https://raw.githubusercontent.com/Savasuz/SavasHack/main/assets/apple.webp" alt="Apple"><div class="card-label">Apple</div></div>
+      <div class="card" onclick="openGame('thimbles')"><img src="https://raw.githubusercontent.com/Savasuz/SavasHack/main/assets/thimbles.webp" alt="Thimbles"><div class="card-label">Thimbles</div></div>
+      <div class="card" onclick="openGame('kamikaze')"><img src="https://raw.githubusercontent.com/Savasuz/SavasHack/main/assets/kamikaze.webp" alt="Kamikaze"><div class="card-label">Kamikaze</div></div>
+      <div class="card" onclick="openGame('swamp')"><img src="https://raw.githubusercontent.com/Savasuz/SavasHack/main/assets/swamp.webp" alt="Swamp Land"><div class="card-label">Swamp Land</div></div>
+    </div>
+    <div class="panel-actions">
+      <button class="aviator-bottom-btn" type="button" onclick="openAviator()" aria-label="Yordam">
+        <img alt="" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAsCAYAAAAjFjtnAAAFiElEQVR42u2YW2xcVxWG/3/tGbtO4tpxExcax5dJYw9Ty0M9EaJFQggqyktVlVRIfUAVD0RKW6mVqqq0EhIt9IFCkXiphLhIDaEPoIgikECIXvLQNpS4TtIytS1HmaRW4lwbFye24znr5+GMjZtgxROfiUHyejg6mtHZa31r7X/tC7BqK2usxaCZTF+rUnUdQvkWGdYAnJE0DoYjx4YGTvxPAmQyfa2eDvfBuB1CH4FWkgQJSJAECGdFFiH9UYh+d3T4YGnFATbmcusaveERQQ/TrC0eUlf9TvKzEH4Zyv7j0dEDp1cEoGtr/nMK4UUzK8z95vJ/QTooYABgicAFCGtAbQaYJ9BPsxYo9i7XUOR6+NjIu69dV4D2ns/eH2g/J60ZBCQdl/SzYHr5cHFwdLHvtty2bbNH0f2APUTjrQAg10Uh2lkaOrDrugB0dvd/g4aXQN4QTwftDsGePvzP/R8udYzu7sKGsuFZEDsBQsAs3L91ZPjd39QUoL07/wWz8GcjGyW5XE+VRgafv9ZKdmT7HzPyBQAGYdLEuw8P739rqd+Hapy15T7fEuB/IG1TnHk8WRoZ/NFydDRx5sS+pg03XyLtLhrrBL+jaVPryxMnT04nDtDSsuEHFlL3EIDcf1EaHvxOEi144sz4m803fbqHZC+NG1GGnz8zviRR25JL3d2bBbhDEtz9cDnMPJngeqQIetw9OiEBBHdmcoX2RAHI1Ldptg5xl39urFg8l+SK+uHw4HEQPyUBWlivCN9MDKCn585GkF+vtLyR6frot7XYgshSL7n7aUgAtb1QKKQTAZjhxX6CHYzb3e9PHjp0oRYAR4v/GJf0eqXKubOTzCQCQGEbaRQEAq/XdHspvQEIJOuJqDcRAKd1x9PHL0YRR2saP2zYJZAEYJ3JiFhqBgEQF1U39VFN9/eKzkFyAHD4jUl1ocqKzZCare9ty+VaahF8Wy7XYhZuq5QCpJWXDdC2Nb/JyK2SAKAZhlfT3nCgK3v7I0kG35nN70h5/QFBu2LZCYTuau/u67rmvdCWLds2e9r/AjKnCgGB+JASbyXuLg0N/HW5wXf05L9kDK+CNLnH8UOgGeUadZW/emzk0JGqKxAFf4Zm88FXKivJBRDw6L5klMvtleAFUrHeCEmyYLcawvernkIdHflmwL8WZ+Sycil+iFiXkHRvXKR5QO4A8eU4nioAuMaaBK77ZIurQHAOhZ4MgGth0AuyVHmyIarD2mV0IV3xRhCW1J0A7SqK1HLbKD8x9ty7L+HwXl1+iLlbjLly8yq9ZlEAmzH9t8xDWhi2UFPjvBuaqToAC+dJnr+Cfm7+c2Htlx3nfK7jzP8n8Pidp3Wh/qOqAEZH3/kYwB6aLe6VPJVM/DrLhUmfhyDNDCB2j43tm6paA15XflYevWFmXGhmRnefoPuuRCRgqV+7/GMCROVIZrEfROXyK1N15Reu6Uw8cerU9C2t6/fMepgEuV5SBPA8gL+D/lBpePCdZM7Ex8ebN9z8NsF7SWsAMAPgLQI/bLDpp0vvvz+dhJ+QyRSaenrubKyFXDuz+R1d2cJMJrdNnZ/pf+K6X+4uZoVCIT01NUUAKBY3OrC3fPn/5yb1hKhnzFIp92jPTWv5wMDAwOyKAnRkb7/DhO8JbJtfxIkypNfWhJnvTk83hKjOv2KwR2n2RUDwKHolFaUfrDSQlatAWy7Xkvb6/bTQJekyJ4TkBwE00awzFmo06fKfrA0zzxWLxUvV+ErVAiDMptsR2OXxRlBXHBot5CVB8rGo7H+i+OLR4cH3rsVXbQCi1BEFHwqWykri5XWOPPpVEHdfCnUHxz7Yt6z7pZppIJPt6wXSTzmwGXKABpJluP+t/VONz+/du7eMVVu1VVu1/3v7N87FYWhjD1mGAAAAAElFTkSuQmCC" style="width:21px;height:21px;object-fit:contain;filter:brightness(0)"> <span data-i18n="support">YORDAM</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<div id="aviatorModal" class="aviator-overlay hidden" onclick="closeAviator(event)">
+  <div class="aviator-modal" role="dialog" aria-modal="true" aria-labelledby="aviatorTitle">
+    <button class="aviator-close" type="button" onclick="closeAviator()" aria-label="Yopish">×</button>
+    <h2 id="aviatorTitle" style="margin:0 0 18px;text-align:center;color:#f4f8ff">TELEGRAM</h2>
+    <button type="button" onclick="openTelegram()" aria-label="Telegram kanal" style="display:block;margin:0 auto 20px;border:0;background:none;padding:0;cursor:pointer"><span id="telegramModalAnimation" style="width:190px;height:110px;display:block;transform:scale(1.4);transform-origin:center;pointer-events:none"></span></button>
+    <button class="btn" type="button" onclick="openTelegram()" style="width:100%;margin:0 0 12px">Telegram kanal</button>
+    <a href="https://t.me/Savasuz" target="_blank" rel="noopener noreferrer" style="display:block;text-align:center;padding:14px;border-radius:14px;background:#00A8F3;color:#07111f;font-weight:700;text-decoration:none">Admin · @Savasuz</a>
+  </div>
+</div>
+
+<div id="rulesModal" class="rules-overlay hidden" onclick="closeRules(event)">
+  <div class="rules-modal" role="dialog" aria-modal="true" aria-labelledby="rulesTitle">
+    <div id="rulesRobot" class="rules-robot" aria-hidden="true"></div>
+    <h2 id="rulesTitle" class="rules-title">🛡️ <span data-i18n="rulesTitle">SAVAS HACK — foydalanish shartlari</span></h2>
+    <ul class="rules-list">
+      <li><span data-i18n="promoRule">Ro‘yxatdan o‘tishda promokod:</span> <strong>SAVAS</strong></li>
+      <li><span data-i18n="depositRule">Minimal depozit:</span> <strong>5$ (~60 000 so‘m)</strong></li>
+      <li data-i18n="idSettingsRule">BetWinner ID’ni ⚙️ Settings orqali kiriting.</li>
+      <li data-i18n="onlineRule">ID formati mos kelsa, indikator Online holatiga o‘tadi.</li>
+    </ul>
+    <div class="rules-warning">
+      <div id="warningAnimation" class="rules-warning-icon" aria-hidden="true"></div>
+      <div class="rules-warning-copy">
+        <strong data-i18n="activationTitle">SAVAS HACK — Faollashtirish</strong>
+        <span data-i18n="activationText">ID formati faqat qurilmada tekshiriladi. SCAN tasodifiy demo.</span><br>
+        <span data-i18n="responsible">Mas’uliyat bilan foydalaning • 18+</span>
+      </div>
+    </div>
+    <button class="rules-close" type="button" onclick="closeRules()" data-i18n="understood">Tushundim</button>
+  </div>
+</div>
+
+<div id="idModal" class="id-overlay hidden" onclick="closeIDModal(event)">
+  <div class="id-modal" role="dialog" aria-modal="true" aria-labelledby="idModalTitle">
+    <div class="id-animation-wrap" aria-hidden="true">
+      <div id="idAnimation" class="id-animation"></div>
+    </div>
+    <h2 id="idModalTitle" class="id-title" data-i18n="enterId">BetWinner ID yozing</h2>
+    <input id="betwinnerIdInput" class="id-input" type="tel" inputmode="numeric" maxlength="10" autocomplete="off" placeholder="BetWinner ID yozing">
+    <div class="id-actions">
+      <button class="id-action" type="button" onclick="closeIDModal()" data-i18n="close">Yopish</button>
+      <button class="id-action primary" type="button" onclick="saveID()" data-i18n="save">Saqlash</button>
+    </div>
+  </div>
+</div>
+
+<!-- APPLE -->
+<div id="appleScreen" class="game-wrap">
+  <div class="game apple-game">
+    <div class="top-actions">
+      <button class="mini-btn" onclick="goBack()" data-i18n="back">Orqaga</button>
+      <button class="mini-btn" onclick="resetNum('appleNum','appleTip','appleTrack')" data-i18n="restart">Restart</button>
+    </div>
+    <div class="game-title">APPLE</div>
+    <div class="num-zone">
+      <div class="num-display"><div id="appleNum" class="num">0</div></div>
+      <div id="appleTrack" class="result-track">
+        <div class="track-cell"><img src="https://raw.githubusercontent.com/Savasuz/SavasHack/main/assets/apple-medallion.webp" alt="Olma"></div><div class="track-cell"><img src="https://raw.githubusercontent.com/Savasuz/SavasHack/main/assets/apple-medallion.webp" alt="Olma"></div><div class="track-cell"><img src="https://raw.githubusercontent.com/Savasuz/SavasHack/main/assets/apple-medallion.webp" alt="Olma"></div><div class="track-cell"><img src="https://raw.githubusercontent.com/Savasuz/SavasHack/main/assets/apple-medallion.webp" alt="Olma"></div><div class="track-cell"><img src="https://raw.githubusercontent.com/Savasuz/SavasHack/main/assets/apple-medallion.webp" alt="Olma"></div>
+      </div>
+      <div id="appleTip" class="tip" data-result-type="row" data-result-value="0" data-state="ready">Natijani olish uchun SCAN ni bosing</div>
+      <div class="hint" data-i18n="rangeFive">1 dan 5 gacha</div>
+    </div>
+    <div class="bottom">
+      <button class="btn" onclick="spinNum('appleNum','appleTip',5,'appleTrack')" data-i18n="scan">SCAN</button>
+    </div>
+  </div>
+</div>
+
+<!-- KAMIKAZE -->
+<div id="kamikazeScreen" class="game-wrap">
+  <div class="game kamikaze-game">
+    <div class="top-actions">
+      <button class="mini-btn" onclick="goBack()" data-i18n="back">Orqaga</button>
+      <button class="mini-btn" onclick="resetNum('kamikazeNum','kamikazeTip','kamikazeTrack')" data-i18n="restart">Restart</button>
+    </div>
+    <div class="game-title game-title-logo-wrap"><img class="game-title-logo game-title-logo-kamikaze" src="https://raw.githubusercontent.com/Savasuz/SavasHack/main/assets/kamikaze-title.png?v=1" alt="Kamikaze"></div>
+    <div class="num-zone">
+      <div class="num-display"><div id="kamikazeNum" class="num">0</div></div>
+      <div id="kamikazeTrack" class="result-track">
+        <div class="track-cell">1</div><div class="track-cell">2</div><div class="track-cell">3</div><div class="track-cell">4</div><div class="track-cell">5</div>
+      </div>
+      <div id="kamikazeTip" class="tip" data-result-type="row" data-result-value="0" data-state="ready">Natijani olish uchun SCAN ni bosing</div>
+      <div class="hint" data-i18n="rangeFive">1 dan 5 gacha</div>
+    </div>
+    <div class="bottom">
+      <button class="btn" onclick="spinNum('kamikazeNum','kamikazeTip',5,'kamikazeTrack')" data-i18n="scan">SCAN</button>
+    </div>
+  </div>
+</div>
+
+<!-- SWAMP -->
+<div id="swampScreen" class="game-wrap">
+  <div class="game swamp-game">
+    <div class="top-actions">
+      <button class="mini-btn" onclick="goBack()" data-i18n="back">Orqaga</button>
+      <button class="mini-btn" onclick="resetNum('swampNum','swampTip','swampTrack')" data-i18n="restart">Restart</button>
+    </div>
+    <div class="game-title">SWAMP LAND</div>
+    <div class="num-zone">
+      <div class="num-display"><div id="swampNum" class="num">0</div></div>
+      <div id="swampTrack" class="result-track">
+        <div class="track-cell"><img src="https://raw.githubusercontent.com/Savasuz/SavasHack/main/assets/lily-pad.webp" alt="Barg"></div><div class="track-cell"><img src="https://raw.githubusercontent.com/Savasuz/SavasHack/main/assets/lily-pad.webp" alt="Barg"></div><div class="track-cell"><img src="https://raw.githubusercontent.com/Savasuz/SavasHack/main/assets/lily-pad.webp" alt="Barg"></div><div class="track-cell"><img src="https://raw.githubusercontent.com/Savasuz/SavasHack/main/assets/lily-pad.webp" alt="Barg"></div><div class="track-cell"><img src="https://raw.githubusercontent.com/Savasuz/SavasHack/main/assets/lily-pad.webp" alt="Barg"></div>
+      </div>
+      <div id="swampTip" class="tip" data-result-type="row" data-result-value="0" data-state="ready">Natijani olish uchun SCAN ni bosing</div>
+      <div class="hint" data-i18n="rangeFive">1 dan 5 gacha</div>
+    </div>
+    <div class="bottom">
+      <button class="btn" onclick="spinNum('swampNum','swampTip',5,'swampTrack')" data-i18n="scan">SCAN</button>
+    </div>
+  </div>
+</div>
+
+<!-- THIMBLES -->
+<div id="thimblesScreen" class="game-wrap">
+  <div class="game thimbles-game">
+    <div class="top-actions">
+      <button class="mini-btn" onclick="goBack()" data-i18n="back">Orqaga</button>
+      <button class="mini-btn" onclick="resetThimbles()" data-i18n="restart">Restart</button>
+    </div>
+    <div class="game-title game-title-logo-wrap"><img class="game-title-logo game-title-logo-thimbles" src="https://raw.githubusercontent.com/Savasuz/SavasHack/main/assets/thimbles-title.png?v=1" alt="Thimbles"></div>
+    <div class="num-zone">
+      <div class="cups">
+        <div id="cup1" class="cup"><img src="https://raw.githubusercontent.com/Savasuz/SavasHack/main/assets/thimble-cup.webp" alt="1-stakan"><span>1</span></div>
+        <div id="cup2" class="cup"><img src="https://raw.githubusercontent.com/Savasuz/SavasHack/main/assets/thimble-cup.webp" alt="2-stakan"><span>2</span></div>
+        <div id="cup3" class="cup"><img src="https://raw.githubusercontent.com/Savasuz/SavasHack/main/assets/thimble-cup.webp" alt="3-stakan"><span>3</span></div>
+      </div>
+      <div id="thimblesTip" class="tip" data-result-type="option" data-result-value="0" data-state="ready">Natijani olish uchun SCAN ni bosing</div>
+      <div class="hint" data-i18n="rangeThree">1 dan 3 gacha</div>
+    </div>
+    <div class="bottom">
+      <button class="btn" onclick="spinThimbles()" data-i18n="scan">SCAN</button>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bodymovin/5.12.2/lottie.min.js"></script>
+<script>
+  const translations = {
+    uz:{
+      offline:"Offline", online:"Online", settings:"Settings", telegram:"Telegram / Yordam", support:"YORDAM",
+      rules:"Qoidalar", back:"Orqaga", restart:"Restart", scan:"SCAN", play:"O‘ynash",
+      placeBet:"Garov tiking", enterId:"BetWinner ID yozing", save:"Saqlash", close:"Yopish",
+      understood:"Tushundim", rulesTitle:"SAVAS HACK — foydalanish shartlari",
+      promoRule:"Ro‘yxatdan o‘tishda promokod:", depositRule:"Minimal depozit:",
+      idSettingsRule:"BetWinner ID’ni ⚙️ Settings orqali kiriting.",
+      onlineRule:"ID formati mos kelsa, mahalliy indikator Online holatiga o‘tadi.",
+      activationTitle:"SAVAS HACK — Faollashtirish",
+      activationText:"ID formati faqat qurilmada tekshiriladi. SCAN tasodifiy demo.",
+      responsible:"Mas’uliyat bilan foydalaning • 18+", analyzing:"Demo ishlamoqda...", readyToScan:"Natijani olish uchun SCAN ni bosing",
+      rowResult:n=>`Demo: ${n}`, optionResult:n=>`Demo: ${n}`,
+      rangeFive:"1 dan 5 gacha", rangeThree:"1 dan 3 gacha", language:"Tilni tanlash",
+      downloadQuestion:"BetWinner APK faylini yuklab olishni davom ettirasizmi?", cancel:"Bekor qilish", continue:"Davom etish", newsTitle:"Yangiliklar", noNews:"Hozircha yangilik yo‘q.",
+      estimatedActivity:"Taxminiy faollik", activeNow:"faol", aviator:"Aviator",
+      signalType:"TAHLILIY SIGNAL", nextSignal:"Keyingi signal", signalHistory:"Oxirgi 5 signal",
+      aviatorInstruction:(time,x)=>`Soat ${time} da ${x}x koeffitsientda oling`, signalPause:"1 daqiqa pauza", signalDisclaimer:"Tahlil qilingan signal, natija kafolatlanmaydi"
+    },
+    ru:{
+      offline:"Офлайн", online:"Онлайн", settings:"Настройки", telegram:"Telegram / Поддержка", support:"ПОМОЩЬ",
+      rules:"Правила", back:"Назад", restart:"Перезапуск", scan:"СКАН", play:"Играть",
+      placeBet:"Сделайте ставку", enterId:"Введите BetWinner ID", save:"Сохранить", close:"Закрыть",
+      understood:"Понятно", rulesTitle:"SAVAS HACK — условия использования",
+      promoRule:"Промокод при регистрации:", depositRule:"Минимальный депозит:",
+      idSettingsRule:"Введите BetWinner ID через ⚙️ Настройки.",
+      onlineRule:"После успешной проверки ID система перейдёт в режим Онлайн.",
+      activationTitle:"SAVAS HACK — Активация",
+      activationText:"Проверяется только формат ID. СКАН — случайное демо.",
+      responsible:"Используйте ответственно • 18+", analyzing:"Демо...", readyToScan:"Нажмите СКАН, чтобы получить результат",
+      rowResult:n=>`Демо: ${n}`, optionResult:n=>`Демо: ${n}`,
+      rangeFive:"От 1 до 5", rangeThree:"От 1 до 3", language:"Выбор языка",
+      downloadQuestion:"Продолжить получение BetWinner APK?", cancel:"Отмена", continue:"Продолжить", newsTitle:"Новости", noNews:"Пока новостей нет.",
+      estimatedActivity:"Примерная активность", activeNow:"активны", aviator:"Aviator",
+      signalType:"АНАЛИТИЧЕСКИЙ СИГНАЛ", nextSignal:"Следующий сигнал", signalHistory:"Последние 5 сигналов",
+      aviatorInstruction:(time,x)=>`В ${time} заберите на коэффициенте ${x}x`, signalPause:"Пауза 1 минута", signalDisclaimer:"Аналитический сигнал, результат не гарантирован"
+    },
+    en:{
+      offline:"Offline", online:"Online", settings:"Settings", telegram:"Telegram / Support", support:"SUPPORT",
+      rules:"Rules", back:"Back", restart:"Restart", scan:"SCAN", play:"Play",
+      placeBet:"Place your bet", enterId:"Enter BetWinner ID", save:"Save", close:"Close",
+      understood:"Got it", rulesTitle:"SAVAS HACK — terms of use",
+      promoRule:"Registration promo code:", depositRule:"Minimum deposit:",
+      idSettingsRule:"Enter your BetWinner ID through ⚙️ Settings.",
+      onlineRule:"After successful ID verification, the system will switch Online.",
+      activationTitle:"SAVAS HACK — Activation",
+      activationText:"Only ID format is checked. SCAN is a random demo.",
+      responsible:"Use responsibly • 18+", analyzing:"Running demo...", readyToScan:"Tap SCAN to get a result",
+      rowResult:n=>`Demo: ${n}`, optionResult:n=>`Demo: ${n}`,
+      rangeFive:"From 1 to 5", rangeThree:"From 1 to 3", language:"Select language",
+      downloadQuestion:"Continue to get the BetWinner APK?", cancel:"Cancel", continue:"Continue", newsTitle:"News", noNews:"No news yet.",
+      estimatedActivity:"Estimated activity", activeNow:"active", aviator:"Aviator",
+      signalType:"ANALYZED SIGNAL", nextSignal:"Next signal", signalHistory:"Last 5 signals",
+      aviatorInstruction:(time,x)=>`At ${time}, collect at ${x}x`, signalPause:"1 minute pause", signalDisclaimer:"Analyzed signal; results are not guaranteed"
+    }
+  };
+
+  const supportedLanguages = ["uz","ru","en"];
+  let currentLanguage = localStorage.getItem("savasV2Language") || "uz";
+  if(!supportedLanguages.includes(currentLanguage)) currentLanguage = "uz";
+
+  function t(key,...args){
+    const value = translations[currentLanguage][key] ?? translations.uz[key] ?? key;
+    return typeof value === "function" ? value(...args) : value;
+  }
+
+  function refreshDynamicText(){
+    document.querySelectorAll(".tip[data-result-type]").forEach(tip=>{
+      if(tip.dataset.state === "ready"){
+        tip.textContent = t("readyToScan");
+        return;
+      }
+      if(tip.dataset.state === "analyzing"){
+        tip.textContent = t("analyzing");
+        return;
+      }
+      const value = Number(tip.dataset.resultValue || 0);
+      tip.textContent = tip.dataset.resultType === "option" ? t("optionResult",value) : t("rowResult",value);
+    });
+  }
+
+  function applyLanguage(){
+    document.documentElement.lang = currentLanguage;
+    document.getElementById("languageSelect").value = currentLanguage;
+    document.querySelectorAll("[data-i18n]").forEach(el=>{
+      el.textContent = t(el.dataset.i18n);
+    });
+    document.querySelector(".language-switcher").setAttribute("aria-label",t("language"));
+    document.querySelector(".aviator-bottom-btn").setAttribute("aria-label",t("support"));
+    document.querySelector(".settings").setAttribute("aria-label",t("settings"));
+    document.querySelector(".settings-icon").alt = t("settings");
+    document.querySelector(".info-rules-btn").setAttribute("aria-label",t("rules"));
+    document.querySelector(".aviator-close").setAttribute("aria-label",t("close"));
+    betwinnerIdInput.placeholder = t("enterId");
+    statusEl.setAttribute("aria-label",active ? t("online") : t("offline"));
+    refreshDynamicText();
+
+  }
+
+  function setLanguage(language){
+    if(!supportedLanguages.includes(language)) return;
+    currentLanguage = language;
+    localStorage.setItem("savasV2Language",language);
+    applyLanguage();
+  }
+
+  const menuScreen = document.getElementById("menuScreen");
+  const appleScreen = document.getElementById("appleScreen");
+  const thimblesScreen = document.getElementById("thimblesScreen");
+  const kamikazeScreen = document.getElementById("kamikazeScreen");
+  const swampScreen = document.getElementById("swampScreen");
+  const rulesModal = document.getElementById("rulesModal");
+  const rulesRobot = document.getElementById("rulesRobot");
+  const warningAnimation = document.getElementById("warningAnimation");
+
+
+
+
+
+  const aviatorModal = document.getElementById("aviatorModal");
+
+  const infoRulesAnimation = document.getElementById("infoRulesAnimation");
+  const idModal = document.getElementById("idModal");
+  const idAnimation = document.getElementById("idAnimation");
+  const betwinnerIdInput = document.getElementById("betwinnerIdInput");
+
+  const prefersReducedMotion = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  const lowMemoryDevice = typeof navigator.deviceMemory === "number" && navigator.deviceMemory <= 4;
+  const lowCoreDevice = typeof navigator.hardwareConcurrency === "number" && navigator.hardwareConcurrency <= 4;
+  const saveDataEnabled = !!(navigator.connection && navigator.connection.saveData);
+  const lowPowerMode = prefersReducedMotion || lowMemoryDevice || lowCoreDevice || saveDataEnabled;
+  document.documentElement.classList.toggle("low-power",lowPowerMode);
+  if(window.lottie && typeof lottie.setSubframe === "function") lottie.setSubframe(false);
+
+  let rulesRobotAnimation = null;
+  let warningLottieAnimation = null;
+
+
+
+
+  let infoRulesLottie = null;
+  let idLottieAnimation = null;
+
+  function ensureInfoRulesAnimation(){
+    if(!window.lottie || infoRulesLottie) return;
+    infoRulesLottie = lottie.loadAnimation({
+      container:infoRulesAnimation,
+      renderer:"svg",
+      loop:!lowPowerMode,
+      autoplay:true,
+      path:"https://raw.githubusercontent.com/Savasuz/SavasHack/main/assets/info.json?v=1"
+    });
+  }
+
+  let telegramModalLottie = null;
+  function openAviator(){
+    pauseSceneEffects();
+    aviatorModal.classList.remove("hidden");
+    if(window.lottie && !prefersReducedMotion){
+      if(!telegramModalLottie){
+        const el=document.getElementById("telegramModalAnimation");
+        telegramModalLottie=lottie.loadAnimation({container:el,renderer:"svg",loop:true,autoplay:false,path:"https://raw.githubusercontent.com/Savasuz/SavasHack/main/assets/telegram-modal.json",rendererSettings:{preserveAspectRatio:"xMidYMid meet"}});
+        telegramModalLottie.addEventListener("DOMLoaded",()=>{if(!document.hidden && !aviatorModal.classList.contains("hidden"))telegramModalLottie.play();});
+      }
+      telegramModalLottie.play();
+    }
+
+  }
+
+
+  function closeAviator(event){
+    if(event && event.target !== aviatorModal) return;
+    aviatorModal.classList.add("hidden");
+    if(telegramModalLottie) telegramModalLottie.pause();
+    resumeSceneEffects();
+  }
+
+  function openTelegram(){
+    window.open("https://t.me/+dNldaicx7Z1lNDhh","_blank","noopener");
+  }
+
+  function ensureRulesAnimations(){
+    if(!window.lottie) return;
+    if(!rulesRobotAnimation){
+      rulesRobotAnimation = lottie.loadAnimation({
+        container:rulesRobot,
+        renderer:"svg",
+        loop:!lowPowerMode,
+        autoplay:false,
+        path:"https://raw.githubusercontent.com/Savasuz/SavasHack/main/assets/robot-working.json"
+      });
+    }
+    if(!warningLottieAnimation){
+      warningLottieAnimation = lottie.loadAnimation({
+        container:warningAnimation,
+        renderer:"svg",
+        loop:!lowPowerMode,
+        autoplay:false,
+        path:"https://raw.githubusercontent.com/Savasuz/SavasHack/main/assets/success.json"
+      });
+    }
+    rulesRobotAnimation.play();
+    warningLottieAnimation.play();
+  }
+
+  function ensureIdAnimation(){
+    if(!window.lottie) return;
+    if(!idLottieAnimation){
+      idLottieAnimation = lottie.loadAnimation({
+        container:idAnimation,
+        renderer:"svg",
+        loop:!lowPowerMode,
+        autoplay:false,
+        path:"assets/search-notes.json?v=1"
+      });
+    }
+    idLottieAnimation.play();
+  }
+
+  function openRules(){
+    pauseSceneEffects();
+    rulesModal.classList.remove("hidden");
+    ensureRulesAnimations();
+  }
+
+  function closeRules(event){
+    if(event && event.target !== rulesModal) return;
+    rulesModal.classList.add("hidden");
+    if(rulesRobotAnimation) rulesRobotAnimation.pause();
+    if(warningLottieAnimation) warningLottieAnimation.pause();
+    resumeSceneEffects();
+  }
+
+  let gradientLoader = null;
+  if(window.lottie && !window.matchMedia("(prefers-reduced-motion: reduce)").matches){
+    gradientLoader = lottie.loadAnimation({container:document.getElementById("gradientLoader"),renderer:"svg",loop:true,autoplay:false,path:"assets/gradient-loader-02.json"});
+    document.addEventListener("visibilitychange",syncGradientLoader);
+    gradientLoader.addEventListener("DOMLoaded",syncGradientLoader);
+  }
+  const statusEl = document.getElementById("status");
+  const BETWINNER_ID_KEY = "savasV2BetwinnerId";
+  const savedBetwinnerId = localStorage.getItem(BETWINNER_ID_KEY) || "";
+  let active = /^(?:19|20)\d{8}$/.test(savedBetwinnerId);
+  let statusAnimation = null;
+  let lastStatusState = null;
+
+  if(window.lottie){
+    statusAnimation = lottie.loadAnimation({
+      container: statusEl,
+      renderer: "svg",
+      loop: false,
+      autoplay: false,
+      path: "assets/toggle-switch-new.json?v=1"
+    });
+    statusAnimation.addEventListener("DOMLoaded",()=>{
+      statusAnimation.goToAndStop(0,true);
+      lastStatusState = null;
+      updateStatus();
+    });
+  }
+
+  function setID(){
+    pauseSceneEffects();
+    betwinnerIdInput.value = localStorage.getItem(BETWINNER_ID_KEY) || "";
+    idModal.classList.remove("hidden");
+    ensureIdAnimation();
+    setTimeout(()=>betwinnerIdInput.focus(),80);
+  }
+
+  function closeIDModal(event){
+    if(event && event.target !== idModal) return;
+    idModal.classList.add("hidden");
+    if(idLottieAnimation) idLottieAnimation.pause();
+    resumeSceneEffects();
+  }
+
+  function saveID(){
+    const id = betwinnerIdInput.value.trim();
+    if(!id){active=false;localStorage.removeItem(BETWINNER_ID_KEY);updateStatus();closeIDModal();return;}
+
+    active = /^(?:19|20)\d{8}$/.test(id);
+    if(active) localStorage.setItem(BETWINNER_ID_KEY,id);
+    else localStorage.removeItem(BETWINNER_ID_KEY);
+    updateStatus();
+    closeIDModal();
+  }
+
+  betwinnerIdInput.addEventListener("keydown",event=>{
+    if(event.key === "Enter") saveID();
+    if(event.key === "Escape") closeIDModal();
+  });
+
+  betwinnerIdInput.addEventListener("input",()=>{
+    betwinnerIdInput.value = betwinnerIdInput.value.replace(/\D/g,"").slice(0,10);
+  });
+
+  function syncGradientLoader(){
+    const el=document.getElementById("gradientLoader");
+    el.style.visibility=active && gradientLoader ? "visible" : "hidden";
+    if(gradientLoader){if(active && !document.hidden)gradientLoader.play();else gradientLoader.pause();}
+  }
+  function updateStatus(){
+    syncGradientLoader();
+    statusEl.setAttribute("aria-label",active ? t("online") : t("offline"));
+    if(!statusAnimation || lastStatusState === active) return;
+    if(active) statusAnimation.playSegments([0,40],true);
+    else {statusAnimation.resetSegments(true);statusAnimation.goToAndStop(0,true);}
+    lastStatusState = active;
+  }
+  updateStatus();
+
+  const scanTimers = new Map();
+  function stopScan(key){clearInterval(scanTimers.get(key));scanTimers.delete(key);}
+  function hideAll(){
+    for(const key of scanTimers.keys()) stopScan(key);
+    menuScreen.classList.add("hidden");
+    pauseMenuAnimations();
+    appleScreen.style.display = "none";
+    thimblesScreen.style.display = "none";
+    kamikazeScreen.style.display = "none";
+    swampScreen.style.display = "none";
+  }
+
+  function openGame(name){
+    hideAll();
+    if(name === "apple") appleScreen.style.display = "flex";
+    if(name === "thimbles") thimblesScreen.style.display = "flex";
+    if(name === "kamikaze") kamikazeScreen.style.display = "flex";
+    if(name === "swamp") swampScreen.style.display = "flex";
+  }
+
+  function goBack(){
+    hideAll();
+    menuScreen.classList.remove("hidden");
+    resumeSceneEffects();
+  }
+
+  function markTrack(trackId,val){
+    if(!trackId) return;
+    const cells = document.querySelectorAll("#"+trackId+" .track-cell");
+    cells.forEach((cell,index)=>cell.classList.toggle("selected",index===val-1));
+  }
+
+  function spinNum(numId, tipId, max, trackId){
+    stopScan(tipId);
+    let i = 0;
+    const el = document.getElementById(numId);
+    const tip = document.getElementById(tipId);
+    tip.dataset.state = "analyzing";
+    tip.innerText = t("analyzing");
+
+    const inter = setInterval(()=>{
+      const val = Math.floor(Math.random()*max)+1;
+      el.innerText = val;
+      markTrack(trackId,val);
+      i++;
+      if(i > 10){
+        stopScan(tipId);
+        tip.dataset.state = "result";
+        tip.dataset.resultValue = val;
+        tip.innerText = t("rowResult",val);
+      }
+    },90);
+    scanTimers.set(tipId,inter);
+  }
+
+  function resetNum(numId, tipId, trackId){
+    stopScan(tipId);
+    const numberEl = document.getElementById(numId);
+    numberEl.innerText = 0;
+    const tip = document.getElementById(tipId);
+    tip.dataset.state = "ready";
+    tip.dataset.resultValue = 0;
+    tip.innerText = t("readyToScan");
+    if(trackId) document.querySelectorAll("#"+trackId+" .track-cell").forEach(cell=>cell.classList.remove("selected"));
+  }
+
+  function spinThimbles(){
+    const tipId="thimblesTip";stopScan(tipId);
+    let i = 0;
+    const tip = document.getElementById("thimblesTip");
+    const cups = [document.getElementById("cup1"), document.getElementById("cup2"), document.getElementById("cup3")];
+    tip.dataset.state = "analyzing";
+    tip.innerText = t("analyzing");
+
+    const inter = setInterval(()=>{
+      const val = Math.floor(Math.random()*3)+1;
+      cups.forEach(c=>c.classList.remove("active"));
+      document.getElementById("cup"+val).classList.add("active");
+      i++;
+      if(i > 10){
+        stopScan(tipId);
+        tip.dataset.state = "result";
+        tip.dataset.resultValue = val;
+        tip.innerText = t("optionResult",val);
+      }
+    },90);
+    scanTimers.set(tipId,inter);
+  }
+
+  function resetThimbles(){
+    stopScan("thimblesTip");
+    ["cup1","cup2","cup3"].forEach(id=>document.getElementById(id).classList.remove("active"));
+    const tip = document.getElementById("thimblesTip");
+    tip.dataset.state = "ready";
+    tip.dataset.resultValue = 0;
+    tip.innerText = t("readyToScan");
+  }
+
+  applyLanguage();
+
+
+  ensureInfoRulesAnimation();
+  if(window.lottie){
+    const container = document.querySelector(".settings-animation");
+    const animation = lottie.loadAnimation({
+      container,
+      renderer:"svg",
+      loop:!lowPowerMode,
+      autoplay:false,
+      path:"assets/setting-blue.json?v=1"
+    });
+    function syncSettingsAnimation(){
+      if(document.hidden || lowPowerMode) animation.pause();
+      else animation.play();
+    }
+    animation.addEventListener("DOMLoaded",()=>{
+      container.parentElement.classList.add("animation-ready");
+      syncSettingsAnimation();
+      document.addEventListener("visibilitychange",syncSettingsAnimation);
+    });
+  }
+
+
+  /* Snow: lightweight fallback until the original animation is ready. */
+  let snowAnimation = null;
+  let snowReady = false;
+  const snowBackground = document.getElementById("snowBackground");
+  function stopStars(){
+    snowBackground.classList.add("snow-paused");
+    if(snowAnimation) snowAnimation.pause();
+  }
+  function startStars(){
+    if(document.hidden || hasOpenModal()) return;
+    snowBackground.classList.remove("snow-paused");
+    if(lowPowerMode || window.innerWidth<window.innerHeight || !window.lottie) return;
+    if(!snowAnimation){
+      const layer=document.createElement("div");
+      layer.style.cssText="position:absolute;inset:0";
+      snowBackground.appendChild(layer);
+      snowAnimation=lottie.loadAnimation({
+        container:layer, renderer:"canvas", loop:true, autoplay:false,
+        path:"https://raw.githubusercontent.com/Savasuz/SavasHack/main/assets/snow.json?v=3",
+        rendererSettings:{preserveAspectRatio:"xMidYMid slice",clearCanvas:true}
+      });
+      snowAnimation.setSpeed(.55);
+      snowAnimation.addEventListener("DOMLoaded",()=>{
+        snowReady=true;
+        snowBackground.classList.add("snow-ready");
+        if(!document.hidden && !hasOpenModal()) snowAnimation.play();
+      });
+      snowAnimation.addEventListener("data_failed",()=>{
+        snowBackground.classList.remove("snow-ready");
+      });
+    }
+    if(snowReady) snowAnimation.play();
+  }
+
+  function pauseMenuAnimations(){
+    [infoRulesLottie].forEach(animation=>{
+      if(animation) animation.pause();
+    });
+  }
+
+  function resumeMenuAnimations(){
+    if(menuScreen.classList.contains("hidden") || hasOpenModal()) return;
+    [infoRulesLottie].forEach(animation=>{
+      if(animation && !lowPowerMode) animation.play();
+    });
+  }
+
+  function hasOpenModal(){
+    return [rulesModal,aviatorModal,idModal].some(modal=>!modal.classList.contains("hidden"));
+  }
+
+  function pauseSceneEffects(){
+    stopStars();
+    pauseMenuAnimations();
+  }
+
+  function resumeSceneEffects(){
+    if(document.hidden || hasOpenModal()) return;
+    startStars();
+    resumeMenuAnimations();
+  }
+
+  startStars();
+
+  document.addEventListener("visibilitychange",()=>{
+    if(document.hidden){
+      pauseSceneEffects();
+      [rulesRobotAnimation,warningLottieAnimation,telegramModalLottie,
+       idLottieAnimation].forEach(animation=>{
+        if(animation) animation.pause();
+      });
+      return;
+    }
+
+    resumeSceneEffects();
+
+    if(!rulesModal.classList.contains("hidden")) ensureRulesAnimations();
+    if(!aviatorModal.classList.contains("hidden") && telegramModalLottie) telegramModalLottie.play();
+
+    if(!idModal.classList.contains("hidden")) ensureIdAnimation();
+  });
+
+</script>
+
+</body>
+</html>
